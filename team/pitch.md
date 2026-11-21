@@ -26,6 +26,39 @@
 
 ---
 
+## La Vision 2027 in una slide
+
+> **Nel 2027, a Milano, nessuno perde una visita per strada.** Il servizio sanitario conosce il viaggio. Se il viaggio diventa impossibile, cambia l'appuntamento prima che la persona rinunci.
+
+| Pilastro | Oggi | Nel 2027 |
+|---|---|---|
+| **Accessibilità** | «Accessibile» vale per la stazione, non per il viaggio intero | Ogni appuntamento dice cosa è verificato, tratto per tratto. Le barriere trovate dai pazienti diventano dati del Comune |
+| **Mobilità** | Se il viaggio salta, il cittadino rinuncia o riprenota da solo | Se un ascensore si guasta o una linea si ferma, il servizio propone un altro orario o un'altra sede, la sera prima |
+| **Ambiente** | Caldo e smog sono avvisi generici, uguali per tutti | Nei giorni di allerta chi è fragile può scegliere un orario più sicuro. E nessuno parte per una visita annullata |
+
+**Misura del successo:** le visite avvenute, gruppo per gruppo.
+
+**Roadmap (proposta; ogni passo dipende dagli indicatori del precedente):**
+- **2027 · Pilota.** 90 giorni nel Municipio 8, prima in ombra.
+- **2028 · Tutta la città.** I 9 Municipi e le ASST milanesi.
+- **2029 · Oltre la sanità.** Anagrafe, scuole e servizi sociali usano l'Agente Percorsi.
+- **2030 · Città che impara.** Le barriere segnalate guidano i lavori del PEBA.
+
+**Presentazione:** 7 slide nell'artifact «Cura Raggiungibile». Alla scaletta della sezione 7 si aggiunge la slide «Vision 2027» dopo la prima. Tempi:
+
+| Slide | Tempo |
+|---|---|
+| Problema | 1:00 |
+| Vision | 1:15 |
+| Come funziona | 1:00 |
+| Demo | 1:45 |
+| Impatto | 1:00 |
+| Fattibilità e roadmap | 1:30 |
+| Trasparenza | 1:00 |
+| **Totale** | **8:30** |
+
+---
+
 ## 1. PERTINENZA — quanto è urgente per Milano, e chi lo vive
 
 ### 1.1 Perché è urgente oggi
