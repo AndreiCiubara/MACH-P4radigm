@@ -19,7 +19,7 @@ Aggiorna la tua riga quando cambi stato. Un compito tocca solo i file indicati.
 | Ospedale e consultorio: formato ID nel controllo P2, mai inventare il consent_ref, non riproporre lo slot annullato | Alberto | `asst/hospital/`, `asst/family_counseling/` | da fare | — | prima di L4 |
 | Ospedale e consultorio: verifica in console, ospedale giù | Alberto | `asst/hospital/`, `asst/family_counseling/`, `tools/` | dall'1:00 | — | — |
 | Scenari di test fino a 15, registro regole, righe negative dalla console | Ettore | `team/scenari.md`, `team/registro-regole.md` | in corso | — | — |
-| Pitch e vision 2027 | Ettore | `team/pitch.md` | in corso | — | sabato 14:00 |
+| Pitch e vision 2027 | Ettore | `team/pitch.md` | vision scritta (numeri dalla console), da provare a voce | `claude/lucid-meitner-yuur5k` | sabato 14:00 |
 | Merge delle PR e decisioni | Andrei | tutto (solo merge) | dall'1:00 | — | — |
 
 ## Fase 5 (dalle 01:30 del 21/11) — capo: Ismail. Deploy: solo Claude sul PC di Ismail

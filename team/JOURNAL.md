@@ -1,5 +1,16 @@
 # Journal (la voce più recente in alto)
 
+## 2026-11-21 10:45 — Ettore (Claude) — Vision 2027
+
+**Fatto**
+- `team/pitch.md`: vision 2027 con problema, sei lezioni della gara con i numeri di PROBLEMS/REVISIONE (Ledger 7-9 minuti, 2 ricevute su 61, 14 → 19 su 21 con `sim_percorsi.py`, 550 ricerche e 1 offerta utile, 11 percorsi su 12 fermi sul testo libero, 25 emergenze su 25), scenario di un cittadino, principi, roadmap 2027, limiti, metodo della squadra, testo da 45 secondi e frase per la slide.
+
+**Problemi**
+- Nessun dato esterno sulle liste d'attesa reali: la vision usa solo i numeri della gara e le classi di priorità (U, B, D, P).
+
+**Prossimo passo**
+- Provare il testo a voce e cronometrarlo, poi adattarlo alla durata del pitch della finale.
+
 ## 2026-11-21 10:07 — Abed — Controllo degli annullamenti del CUP
 
 **Fatto**
