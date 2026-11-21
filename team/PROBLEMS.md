@@ -75,6 +75,20 @@ Non ancora iniziato: i livelli dei percorsi in console sono 1-5 (3, 44, 84, 54, 
 - **Livello 6**: ancora nessun `facility_cancelled` o `fault.cancel` dopo una ricevuta nei percorsi letti.
 - **Ipotesi per Opus, non verificata**: `open` 26 → 33 → 52 (00:30, 00:54, 01:10 UTC) con i `done` quasi fermi fa pensare a una coda al CUP (ogni ricerca aspetta 25 partner). Da misurare: tempo fra la `need.request` e la prima risposta del CUP nei percorsi nuovi.
 
+### Giro delle 03:07-03:14 locali (02:07-02:14 UTC), livello 6 attivo
+
+La console ha risposto a intermittenza per circa 20 minuti (`/v1/team/wave`, `/v1/agents`, dettagli e log in timeout, `deployments` sempre veloce); dopo aver ricaricato la pagina è tornata utilizzabile. Wave: `level 6`, `agenda_now` 25/11. Versioni online: CUP 1.0.18, GP 1.0.3, specialist 1.0.3, consultorio 1.0.4, ospedale 1.0.2.
+
+- **Quasi nessun percorso si conclude.** Console (ultimi 200 percorsi): 11 `done`, 8 `escalated`, 88 `failed`, 93 `open`. Per ultimo aggiornamento: 0-20 min fa 3 `done`, 2 `escalated`, 14 `failed`, 93 `open`; 20-40 min 1 `done`, 1 `escalated`, 14 `failed`; 40-60 min 0 `done`, 2 `escalated`, 30 `failed`. In 60 minuti 4 percorsi `done` contro 58 `failed`. I `failed` non scendono dopo le correzioni.
+- **Letti 41 dei percorsi più recenti** (nati dopo le 00:50 UTC): 38 `open`, 2 `escalated` (red flag, giuste), 1 `failed`, **0 `booked`/`done`**. Tra gli `open`: 18 senza nessuna risposta di un agente, fino a 20 minuti dopo il messaggio del cittadino (es. 02200002 L5, 11000264 L6, 11000262 L5, 02250002 L5, 11000266 L4); 17 con il solo GP (ricetta data, il CUP non ha ancora risposto); 2 con `CUP:offer`.
+- **Prima risposta in attesa.** Le ricerche ai partner non compaiono nei log del CUP negli ultimi minuti (`cup.partners`: 0 righe), quindi questi percorsi non hanno nemmeno raggiunto la ricerca esterna. Non so a chi scrivano i 18 senza risposta: il dettaglio non è stato letto in tempo.
+- **GP, campione dei log (36 s, 02:11 UTC):** ogni consegna passa da `delivery`, `deferred` (`POST /invoke` risponde 202), `brain begin`, `brain done` in 0,1-0,4 s, poi `final ack sent`; circa 3 consegne al secondo; nelle righe filtrate non c'è un `relay post`. Il GP ha `message_count` 792 → 851 in 24 minuti. Non è una prova: il campione è breve, ma suggerisce che il GP riceve molte consegne e ne risponde poche. Da guardare: consegne ripetute dello stesso messaggio.
+- **Troppi deploy.** `deploys_this_hour`: CUP 4, ospedale 4, consultorio 3. Ogni cambio di versione fa perdere messaggi (`503 DRAINING`, già visto nella notte).
+- **Consultorio 1.0.4:** il percorso 11000248 (L6) mostra `cancel reason=EXPIRED` (maiuscolo, non il motivo del file) in mezzo a 9 offerte.
+- **Livello 6:** nessuna prenotazione è arrivata a ricevuta, quindi nessun `facility_cancelled` o `fault.cancel` dopo una ricevuta da valutare. Il percorso 11000244 (L6) è `failed` con `GP:prescription,CUP:offer`.
+- **Specialist 1.0.3:** `message_count` 183 (02:13 locali) → 244 (02:47) → 321 (03:11): riceve traffico. Cosa risponde non si vede dai log.
+- **Partner (23 ricerche catturate fra 00:54 e 01:50 UTC, tutte priorità B):** `usable_offers=0` per tutte; 46 `no_availability`; stesse due offerte fuori scadenza (Gorla specialista 23/11, Gorla ospedale 24/11).
+
 ## Percorsi falliti e aperti (console, 20/11 23:50)
 
 135 percorsi: 74 done, 25 escalated, 13 failed, 14 open, 3 booked. Dati da `/v1/team/journeys/<need_id>` (messaggi, verdetto, review), `/v1/team/world` (registry e slot veri), `/v1/team/deployments` (esito dei deploy). **Gli orari della console sono UTC: ora locale = UTC+1** (21:52 nella console = 22:52 da noi).
