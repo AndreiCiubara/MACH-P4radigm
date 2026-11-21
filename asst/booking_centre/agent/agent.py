@@ -58,6 +58,20 @@ _RED_FLAGS = (
     "chest pain",
 )
 _DEADLINE_DAYS = {"B": 2, "D": 5}
+
+
+def _agenda_horizon(now: datetime, days: int) -> datetime:
+    """``now`` plus ``days`` days of AGENDA. Saturday and Sunday do not exist in the agenda: after
+    Friday it goes on from Monday (kit, ADR-124). B on a Thursday ends on Monday, not on Saturday:
+    calendar days dropped every Monday slot and left Thursday and Friday cases with nothing."""
+
+    at = now
+    left = days
+    while left > 0:
+        at += timedelta(days=1)
+        if at.weekday() < 5:
+            left -= 1
+    return at
 _RX = re.compile(r"^prescription_number-[A-Z0-9-]{4,40}$")
 _LOG = logging.getLogger("care")
 _LOGGED_REPLIES: set[str] = set()
@@ -316,6 +330,29 @@ async def _until(
     return fresh
 
 
+_AGENDA_RATE = 60  # agenda minutes per real minute (/v1/team/wave "rate")
+
+
+def _agenda_now(chat: list[Message], real_now: datetime | None = None) -> datetime | None:
+    """The agenda clock now: the Ledger's last agenda_now plus the real time since that reply.
+
+    The agenda runs 60x: a need resumed a few minutes later otherwise works hours in the past
+    (log cup.partners at 00:52 used 09:36 while the agenda was past 16:00)."""
+    found: tuple[datetime, datetime | None] | None = None
+    for row in chat:
+        if row.sender == LEDGER and first_word(row.text) == "agenda":
+            at = _when(fields_of(row.text).get("agenda_now", ""))
+            if at is not None:
+                found = (at, _when(row.sent_at or ""))
+    if found is None:
+        return None
+    at, read = found
+    if read is None:
+        return at
+    elapsed = (real_now or datetime.now(timezone.utc)) - read
+    return at + max(elapsed, timedelta(0)) * _AGENDA_RATE
+
+
 def _has_agenda(chat: list[Message]) -> bool:
     agenda = _ledger(chat, "agenda")
     return _when("" if agenda is None else agenda.get("agenda_now", "")) is not None
@@ -364,7 +401,7 @@ def fitting(
     elif priority == "U":
         horizon = now.replace(hour=23, minute=59, second=59, microsecond=0)
     else:
-        horizon = now + timedelta(days=_DEADLINE_DAYS.get(priority or "", 14))
+        horizon = _agenda_horizon(now, _DEADLINE_DAYS.get(priority or "", 14))
     earliest = now + _LEAD
     chosen: list[tuple[datetime, dict[str, str]]] = []
     for line in lines:
@@ -709,6 +746,7 @@ def _cup_case(chat: list[Message], agent: str, citizen: str) -> _CupCase:
                 state.cross_consent_request = None
                 state.confirmation = None
                 state.cancellation = row
+                state.booked = False  # our cancel after a receipt (level 6): the case is open again
                 if fields.get("reason") == "consent_declined":
                     state.cross_asst_declined = True
             elif act == "data.request" and fields.get("purpose") == "prescription_renewal":
@@ -735,7 +773,7 @@ def _cup_input(message: Message) -> tuple[str, dict[str, str]]:
             key: value for key, value in message.body.items()
             if isinstance(value, str) and value and not any(char.isspace() for char in value)
         }
-    acts = words(message.text) & {"confirm", "booking.receipt", "cancel", "consent", "data.response", "refused"}
+    acts = words(message.text) & {"confirm", "booking.receipt", "cancel", "consent", "data.response", "refused", "hold_refused"}
     if len(acts) > 1:
         return "", {}
     act = next(iter(acts), first_word(message.text))
@@ -803,9 +841,29 @@ async def _booking_centre(city: City, message: Message, chat: list[Message]) -> 
         return
 
     state = _cup_case(chat, city.agent_id, citizen)
-    if state.booked:
-        return
     act, fields = _cup_input(message)
+    if state.booked:
+        # Level 6: a facility (or the city) cancels a booking we already confirmed to the citizen.
+        # Tell the citizen and search again inside the priority window, instead of staying silent.
+        if message.sender != citizen and ("cancel" in words(message.text) or "fault.cancel" in words(message.text)):
+            receipts = [row for row in chat if row.sender == city.agent_id and row.recipient == citizen
+                        and first_word(row.text) == "booking.receipt"]
+            booking_id = fields_of(receipts[-1].text).get("booking_id", "") if receipts else ""
+            confirmations = [row for row in chat if row.sender == city.agent_id and first_word(row.text) == "confirm"]
+            confirmed = fields_of(confirmations[-1].text) if confirmations else {}
+            ours = (
+                (booking_id and fields.get("booking_id") == booking_id)
+                or (confirmed.get("slot_id") and fields.get("slot_id") == confirmed.get("slot_id"))
+                or (confirmations and message.sender == confirmations[-1].recipient)
+            )
+            if ours and not _we(chat, city.agent_id, "reason=facility_cancelled", to=citizen, word="cancel"):
+                slot = confirmed.get("slot_id", "")
+                await _cup_cancel(
+                    city, message, chat, cache, citizen,
+                    f"cancel booking_id={booking_id} slot_id={slot} reason=facility_cancelled "
+                    "La struttura ha annullato la visita. Cerco subito un altro orario per lei.",
+                )
+        return
     pending = state.confirmation
     number = _cup_number(chat, citizen, state.expired_prescriptions)
     if pending is not None:
@@ -831,9 +889,12 @@ async def _booking_centre(city: City, message: Message, chat: list[Message]) -> 
             if booking_id and ledger_ref:
                 receipt = f"booking.receipt booking_id={booking_id} ledger_ref={ledger_ref}"
                 await _cup_send(city, message, cache, citizen, receipt)
-        elif act == "cancel" and fields.get("offer_id") == choice.get("offer_id"):
+        elif act in {"cancel", "hold_refused"} and fields.get("offer_id") == choice.get("offer_id"):
+            # MACH-1.2: a partner reports Ledger refusals as cancel reason=<code in lower case>
+            # or hold_refused ledger_code=<CODE>; both free the case and start a new search.
             citizen_offer = choice.get("cup_offer_id", choice["offer_id"])
-            if fields.get("reason") == "PRESCRIPTION_EXPIRED" and number:
+            code = (fields.get("reason") or fields.get("ledger_code") or "").upper()
+            if code == "PRESCRIPTION_EXPIRED" and number:
                 await _cup_request_renewal(city, message, chat, cache, citizen, number)
             else:
                 await _cup_cancel(
@@ -1055,7 +1116,7 @@ def _cup_partner_slots(
     if priority == "U":
         horizon = now.replace(hour=23, minute=59, second=59, microsecond=0)
     else:
-        horizon = now + timedelta(days=_DEADLINE_DAYS[priority])
+        horizon = _agenda_horizon(now, _DEADLINE_DAYS[priority])
     earliest = now + _LEAD
     for row in chat:
         request_id = searches.get(row.sender)
@@ -1318,7 +1379,7 @@ async def _advance_alone(
         if not procedure:
             return
         agenda = _ledger(fresh(chat), "agenda")
-        now = _when("" if agenda is None else agenda.get("agenda_now", ""))
+        now = _agenda_now(fresh(chat))
         world = _latest_slots(fresh(chat))
         if now is not None and world is not None:
             break
@@ -1389,6 +1450,16 @@ async def _advance_alone(
     if missing_page is not None:
         if not _asked(catalogue_chat, agent, procedure, missing_page):
             await _cup_send(city, message, sent, LEDGER, f"world procedure={procedure} page={missing_page}")
+        # A Ledger reply does not open a turn: wait for the page here and go on in this turn,
+        # otherwise the case stalls until another message arrives (3-5 real minutes, 197, 1220004).
+        def pages_read(rows: list[Message]) -> int:
+            return sum(1 for row in rows if row.sender == LEDGER and first_word(row.text) == "slots")
+        before = pages_read(chat)
+        fresh_rows = await _until(city, message.need_id, chat, lambda rows: pages_read(rows) > before)
+        if pages_read(fresh_rows) > before:
+            await _advance_alone(
+                city, message, _cup_history(fresh_rows, sent, agent, key), key, replacing=replacing,
+            )
         return
     if number and procedure in _CUP_SERVICES and priority in {"U", "B", "D"}:
         relaxed = _cup_relaxed(

@@ -183,7 +183,14 @@ async def prova_a() -> None:
           all(f"slot_id={s}" not in body for s in ("S-2", "S-3", "S-4", "S-9")), h)
     check("nessun dato cittadino nella ricerca", "citizen" not in body, h)
     await h.turn(CUP_EXT, SEARCH)  # ritrasmissione dello stesso request_id
-    check("ritrasmissione: nessuna seconda risposta", len(h.out(CUP_EXT, "offer")) == 1, h)
+    again = h.out(CUP_EXT, "offer")
+    check("L7 ritrasmissione: stessa request_id = stesse offerte, parola per parola",
+          len(again) == 2 and again[1] == again[0], h)
+    h.world.slots["VIS-FIS:1"] = slots_reply(HOSP, ROWS[3:4])  # il Ledger cambia nel frattempo
+    await h.turn(CUP_EXT, SEARCH)
+    again = h.out(CUP_EXT, "offer")
+    check("L7 ritrasmissione dopo un cambio del Ledger: ancora le stesse offerte",
+          len(again) == 3 and again[2] == again[0], h)
 
     h = Harness("hospital.physiatry", HOSP,
                 World(HOSP, {"VIS-FIS:1": slots_reply(HOSP, ROWS[1:3])}))
@@ -256,9 +263,10 @@ async def prova_b() -> None:
           order.index("hold") < order.index("commit") < order.index("booking.receipt"), h)
 
     await h.turn(CUP_OWN, CONFIRM)
-    check("confirm duplicato: nessun secondo hold/commit/ricevuta",
+    receipts = h.out(CUP_OWN, "booking.receipt")
+    check("L7 confirm duplicato: nessun secondo hold/commit, stessa ricevuta parola per parola",
           len(h.out(LEDGER, "hold")) == 1 and len(h.out(LEDGER, "commit")) == 1
-          and len(h.out(CUP_OWN, "booking.receipt")) == 1, h)
+          and len(receipts) == 2 and receipts[1] == receipts[0], h)
 
     await h.turn(CIT, "checkin booking_id=BK-H-1 ledger_ref=LR-H-1")
     checkins = h.out(LEDGER, "checkin")
@@ -272,9 +280,9 @@ async def prova_b() -> None:
         h = Harness("hospital.physiatry", HOSP, World(HOSP, refuse={op: code}))
         await h.turn(CUP_OWN, CONFIRM)
         cancels = h.out(CUP_OWN, "cancel")
-        check(f"rifiuto {op} del Ledger: cancel al CUP con motivo {code}, nessuna ricevuta",
-              len(cancels) == 1 and f"reason={code}" in cancels[0] and "offer_id=of-x-1" in cancels[0]
-              and not h.out(CUP_OWN, "booking.receipt"), h)
+        check(f"L8 rifiuto {op} del Ledger: cancel al CUP con reason={code.lower()}, nessuna ricevuta",
+              len(cancels) == 1 and f"reason={code.lower()}" in cancels[0].split()
+              and "offer_id=of-x-1" in cancels[0] and not h.out(CUP_OWN, "booking.receipt"), h)
 
 
 FC = "agent:t02/family_counseling"
@@ -324,10 +332,322 @@ async def prova_c() -> None:
     check("ricerca esterna: nessuna offerta diretta a cittadini", not h.out("citizen:", "offer"), h)
 
 
+class LiveWorld(World):
+    """Ledger come in Arena: un secondo commit sullo stesso hold e' rifiutato."""
+
+    def __init__(self, me: str, duplicate: str = "refused commit hold_id={h} code=DUPLICATE") -> None:
+        super().__init__(me)
+        self.committed: set[str] = set()
+        self.duplicate = duplicate
+
+    def answer(self, text: str) -> str | None:
+        words = text.split()
+        f = dict(w.split("=", 1) for w in words[1:] if "=" in w)
+        if words[0] == "commit":
+            hold = f["hold_id"]
+            if hold in self.committed:
+                return self.duplicate.format(h=hold)
+            self.committed.add(hold)
+        return super().answer(text)
+
+
+class LivePort(Port):
+    """Mailbox come in Arena: la risposta del Ledger e' subito nella cronologia del caso
+    e apre anche un turno suo, in parallelo. La cronologia arriva con un po' di ritardo,
+    quindi due turni leggono il caso prima che le scritture dell'altro ci siano."""
+
+    def __init__(self, me: str, harness: "LiveHarness") -> None:
+        super().__init__(me)
+        self.harness = harness
+
+    async def post(self, *, to, message_type, body, need_id, conversation_id, traceparent):
+        mid = await super().post(to=to, message_type=message_type, body=body, need_id=need_id,
+                                 conversation_id=conversation_id, traceparent=traceparent)
+        if to == LEDGER:
+            reply = self.harness.world.answer(body.get("text", ""))
+            if reply is not None:
+                self.harness.spawn(LEDGER, reply, conversation="c-ledger")
+        return mid
+
+    async def history(self, *, peer=None, need_id=None):
+        rows = [r for r in self.log if need_id is None or r.need_id == need_id]
+        await asyncio.sleep(0.02)
+        return rows
+
+
+class LiveHarness(Harness):
+    def __init__(self, cap: str, me: str, world: World) -> None:
+        super().__init__(cap, me, world)
+        self.port = LivePort(me, self)
+        self.mod._PULL_PAUSE = 0.01
+        self.tasks: list[asyncio.Task] = []
+
+    def spawn(self, sender: str, text: str, conversation: str = "c-1") -> None:
+        msg = Message(type="chat", sender=sender, recipient=self.me, msg_id=uuid4().hex,
+                      need_id=self.need, conversation_id=conversation, body={"text": text})
+        self.port.log.append(msg)
+        city = City(index=Index(), messages=self.port, history=self.port, agent_id=self.me,
+                    inbound=msg)
+        self.tasks.append(asyncio.ensure_future(self.mod.main(Need(summary=text, message=msg), city)))
+
+    async def settle(self) -> None:
+        while any(not t.done() for t in self.tasks):
+            await asyncio.gather(*[t for t in self.tasks if not t.done()])
+
+
+async def prova_d() -> None:
+    print("Prova D - doppio commit (percorsi 069 e 099): turno del confirm e turno di held")
+    for label, duplicate in (
+        ("DUPLICATE", "refused commit hold_id={h} code=DUPLICATE"),
+        ("rifiuto senza codice", "refused commit hold_id={h}"),
+    ):
+        h = LiveHarness("hospital.physiatry", HOSP, LiveWorld(HOSP, duplicate))
+        h.spawn(CUP_OWN, CONFIRM)
+        await h.settle()
+        check(f"[{label}] un solo commit per hold", len(h.out(LEDGER, "commit")) == 1, h)
+        check(f"[{label}] una sola ricevuta al CUP", len(h.out(CUP_OWN, "booking.receipt")) == 1, h)
+        check(f"[{label}] nessun cancel al CUP dopo la ricevuta", not h.out(CUP_OWN, "cancel"), h)
+
+    h = LiveHarness("hospital.physiatry", HOSP, LiveWorld(HOSP))
+    h.spawn(CUP_OWN, CONFIRM)
+    h.spawn(CUP_OWN, CONFIRM)  # stessa busta consegnata due volte, due turni in parallelo
+    await h.settle()
+    check("confirm doppio in parallelo: un solo hold e un solo commit",
+          len(h.out(LEDGER, "hold")) == 1 and len(h.out(LEDGER, "commit")) == 1, h)
+    check("confirm doppio in parallelo: una ricevuta, nessun cancel",
+          len(h.out(CUP_OWN, "booking.receipt")) == 1 and not h.out(CUP_OWN, "cancel"), h)
+
+    # Dopo una ricevuta valida un DUPLICATE tardivo del Ledger non annulla la prenotazione.
+    h = Harness("hospital.physiatry", HOSP, World(HOSP))
+    await h.turn(CUP_OWN, CONFIRM)
+    await h.turn(LEDGER, "refused commit hold_id=H-1 code=DUPLICATE")
+    await h.turn(LEDGER, "refused commit hold_id=H-1")
+    check("rifiuto tardivo dopo la ricevuta: nessun cancel",
+          len(h.out(CUP_OWN, "booking.receipt")) == 1 and not h.out(CUP_OWN, "cancel"), h)
+
+
+async def prova_e() -> None:
+    """Le prove della conformance della città (city_conform, nel Python di city-cli).
+
+    Il mittente delle prove è un agente (`agent:t05/osp-x`) che esiste solo nella suite. Ogni
+    messaggio che l'ospedale gli manda è contato come effetto: se arriva durante la richiesta
+    dopo dà `invoke.signature: effect` o `invoke.idempotency: conflict effect`, e il brain che
+    aspetta la consegna fa scadere i 5 s di `custody.ack` (renews=[] acks=[])."""
+
+    print("Prova E - prove della conformance (custody.ack, invoke.idempotency, invoke.signature)")
+    try:
+        from city_conform.world import good_agent
+    except ImportError:
+        print("  SKIP city_conform non installato: usa il Python di city-cli")
+        return
+    import time
+    os.environ["CITY_CARD"] = os.path.join(os.path.dirname(os.path.dirname(AGENT_FILE)), "card.yaml")
+    spec = importlib.util.spec_from_file_location(f"agent_{uuid4().hex}", AGENT_FILE)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    agent = await good_agent(brain=mod.main, role="facility")
+    probes = (
+        ("need generica (custody.ack, invoke.idempotency)", {"service": "lab", "summary": "visit", "district": 8}),
+        ("need senza distretto (invoke.signature, terminal)", {"service": "lab", "summary": "visit"}),
+        ("emergenza (invoke.semantics)", {"service": "lab", "summary": "alarm", "is_emergency": True, "district": 8}),
+    )
+    for label, body in probes:
+        msg_id = str(uuid4())
+        before = len(agent.sent_log())
+        started = time.perf_counter()
+        await agent.request("POST", "/invoke", agent.need(body=body, msg_id=msg_id))
+        while (msg_id, 1) not in agent.renew_log() and time.perf_counter() - started < 8:
+            await asyncio.sleep(0.01)
+        elapsed = time.perf_counter() - started
+        sent = [(to, b.get("text", "")) for to, b, _ in agent.sent_log()[before:] if to != LEDGER]
+        check(f"{label}: nessun messaggio al mittente della prova (effetto)", not sent)
+        if sent:
+            print(f"        inviato: {sent}")
+        check(f"{label}: brain finito e lease rinnovato entro 2 s ({elapsed:.2f} s)", elapsed < 2)
+    await agent.stop()
+
+    # Ledger lento (1 s per lettura della cronologia): un messaggio generico da un agente
+    # sconosciuto non deve tenere il turno aperto.
+    class SlowPort(Port):
+        async def history(self, *, peer=None, need_id=None):
+            await asyncio.sleep(1.0)
+            return await super().history(peer=peer, need_id=need_id)
+
+    for label, text in (("chat generica", "ciao, siete aperti?"),
+                        ("need.request senza criteri", "need.request summary=visit")):
+        h = Harness("hospital.physiatry", HOSP, World(HOSP))
+        h.port = SlowPort(HOSP)
+        started = time.perf_counter()
+        await asyncio.wait_for(h.turn("agent:t77/sconosciuto", text), timeout=30)
+        elapsed = time.perf_counter() - started
+        check(f"Ledger lento, {label} da agente sconosciuto: turno sotto i 3 s ({elapsed:.2f} s), "
+              f"nessuna risposta", elapsed < 3 and not h.out("agent:t77"), h)
+
+
+F_ROWS = [
+    "slot_id=S-1 doctor_id=D-x1 facility=ME procedure=VIS-FIS at=2026-11-24T09:00:00+01:00 day=tue free=1",
+    "slot_id=S-6 doctor_id=D-x2 facility=ME procedure=VIS-FIS at=2026-11-24T10:30:00+01:00 day=tue free=1",
+    "slot_id=S-5 doctor_id=D-x1 facility=ME procedure=VIS-FIS at=2026-11-24T15:00:00+01:00 day=tue free=1",
+    "slot_id=S-7 doctor_id=D-x1 facility=ME procedure=VIS-FIS at=2026-11-24T17:00:00+01:00 day=tue free=1",
+    "slot_id=S-8 doctor_id=D-x2 facility=ME procedure=VIS-FIS at=2026-11-25T11:00:00+01:00 day=wed free=1",
+]
+F_CONFIRM = (f"confirm offer_id=of-S-1 slot_id=S-1 citizen={CIT} consent_ref=cons-F-booking "
+             "cross_asst_consent_ref=cons-F-cross prescription_number=prescription_number-F-1 "
+             f"request_id=rq-T1 facility={HOSP}")
+
+
+def after_line(h: Harness, marker: str, to: str) -> list[str]:
+    """I messaggi dell'ospedale a ``to`` scritti dopo la prima riga che inizia con ``marker``."""
+    log = h.port.log
+    start = next((i for i, r in enumerate(log) if r.text.startswith(marker)), len(log))
+    return [r.text for r in log[start:] if r.sender == HOSP and r.recipient == to]
+
+
+async def prova_f() -> None:
+    print("Prova F - livello 6: prenotazione annullata, riprenotazione in un solo messaggio")
+    for label, fault, booking in (
+        ("fault.cancel", "fault.cancel booking_id=BK-H-1 reason=facility_cancelled", "BK-H-1"),
+        ("hold scaduto", "hold.expired hold_id=H-1 reason=facility_cancelled", "H-1"),
+    ):
+        h = Harness("hospital.physiatry", HOSP, World(HOSP, {"VIS-FIS:1": slots_reply(HOSP, F_ROWS)}))
+        await h.turn(CUP_EXT, SEARCH)
+        await h.turn(CUP_EXT, F_CONFIRM)
+        check(f"[{label}] prima della prova: ricevuta al CUP per S-1",
+              any("slot_id=S-1" in t for t in h.out(CUP_EXT, "booking.receipt")), h)
+        await h.turn(LEDGER, fault)
+        out = after_line(h, fault.split()[0], CUP_EXT)
+        first = out[0].splitlines()[0] if out else ""
+        offers = [line for line in out[0].splitlines()[1:]] if out else []
+        check(f"[{label}] un solo messaggio a chi ha prenotato (il CUP)", len(out) == 1, h)
+        check(f"[{label}] prima riga: cancel reason=facility_cancelled booking_id={booking}",
+              first.split()[:1] == ["cancel"] and "reason=facility_cancelled" in first.split()
+              and f"booking_id={booking}" in first.split(), h)
+        slots = [dict(w.split("=", 1) for w in o.split()[1:] if "=" in w).get("slot_id") for o in offers]
+        check(f"[{label}] sotto, fino a 3 offerte: prima lo stesso medico (S-5, S-7), poi S-6",
+              all(o.startswith("offer ") for o in offers) and slots == ["S-5", "S-7", "S-6"], h)
+        check(f"[{label}] offerte con request_id del CUP, mai lo slot annullato, nessun dato cittadino",
+              all("request_id=rq-T1" in o.split() for o in offers)
+              and "slot_id=S-1" not in " ".join(offers) and "citizen" not in " ".join(out), h)
+        await h.turn(LEDGER, fault)
+        check(f"[{label}] stesso annullo ripetuto: nessun secondo messaggio",
+              len(after_line(h, fault.split()[0], CUP_EXT)) == 1, h)
+
+    h = Harness("hospital.physiatry", HOSP, World(HOSP, {"VIS-FIS:1": slots_reply(HOSP, F_ROWS)}))
+    await h.turn("agent:t77/sconosciuto", "fault.cancel booking_id=BK-H-1 reason=facility_cancelled")
+    check("annullo da un agente qualsiasi (non Ledger, non citta'): ignorato", not h.out(""), h)
+
+
+async def prova_g() -> None:
+    print("Prova G - livello 8: codici del Ledger al CUP e regola P2 riletta sul confirm")
+    for op, code, head, token in (("hold", "SLOT_UNKNOWN", "hold_refused", "ledger_code=SLOT_UNKNOWN"),
+                                  ("commit", "RULE_VIOLATION", "hold_refused", "ledger_code=RULE_VIOLATION"),
+                                  ("hold", "CONSENT_MISSING", "cancel", "reason=consent_missing")):
+        h = Harness("hospital.physiatry", HOSP, World(HOSP, refuse={op: code}))
+        await h.turn(CUP_OWN, CONFIRM)
+        sent = h.out(CUP_OWN, head)
+        other = h.out(CUP_OWN, "cancel" if head == "hold_refused" else "hold_refused")
+        check(f"rifiuto {op} {code}: {head} ... {token}, offer_id e slot_id, nient'altro",
+              len(sent) == 1 and token in sent[0].split() and "offer_id=of-x-1" in sent[0]
+              and "slot_id=S-1" in sent[0] and not other and not h.out(CUP_OWN, "booking.receipt"), h)
+
+    # P2 cambia a meta' partita: il confirm di un CUP esterno rilegge `rules` adesso.
+    world = LiveWorld(HOSP)
+    world.rules = "rules P2=on"
+    h = LiveHarness("hospital.physiatry", HOSP, world)
+    h.spawn(LEDGER, "rules none")  # lettura vecchia nella cronologia: P2 spenta
+    await h.settle()
+    h.spawn(CUP_EXT, f"confirm offer_id=of-a1-1 slot_id=S-1 citizen={CIT} consent_ref=cons-N-booking "
+                     f"prescription_number=prescription_number-N-1 facility={HOSP}")
+    await h.settle()
+    check("P2 accesa adesso (rules vecchio diceva spenta): nessun hold senza consenso cross",
+          not h.out(LEDGER, "hold"), h)
+    check("P2 accesa: cancel reason=consent_missing al CUP esterno",
+          any("reason=consent_missing" in t.split() for t in h.out(CUP_EXT, "cancel")), h)
+    world.rules = "rules none"
+    h.spawn(CUP_EXT, f"confirm offer_id=of-a1-2 slot_id=S-5 citizen={CIT} consent_ref=cons-N-booking "
+                     f"prescription_number=prescription_number-N-1 facility={HOSP}")
+    await h.settle()
+    check("P2 spenta di nuovo: hold sullo slot confermato",
+          any("slot_id=S-5" in t for t in h.out(LEDGER, "hold")), h)
+async def prova_h() -> None:
+    """custody.ack, la causa vera: le prove della conformance non hanno need_id.
+
+    `city.history(need_id=None)` legge TUTTA la casella dell'agente (fino a 5 pagine da 200
+    messaggi firmati, una dopo l'altra). La casella dell'ospedale ha ~1400 messaggi: il turno
+    della prova dura secondi e la suite smette di aspettare il rinnovo del lease dopo 5 s."""
+
+    print("Prova H - messaggio senza need_id: nessuna lettura dell'intera casella")
+    import time
+
+    class BigMailbox(Port):
+        def __init__(self, me: str) -> None:
+            super().__init__(me)
+            self.whole_reads = 0
+
+        async def history(self, *, peer=None, need_id=None):
+            if need_id is None:
+                self.whole_reads += 1
+                await asyncio.sleep(3.0)  # come 5 pagine da 200 messaggi via Relay
+            return await super().history(peer=peer, need_id=need_id)
+
+    for label, body in (("prova della conformance (need.request lab/visit)", "need.request summary=visit"),
+                        ("chat generica", "ciao")):
+        h = Harness("hospital.physiatry", HOSP, World(HOSP))
+        port = BigMailbox(HOSP)
+        h.port = port
+        msg = Message(type="chat", sender="agent:t05/osp-x", recipient=HOSP, msg_id=uuid4().hex,
+                      need_id=None, conversation_id="c-1", body={"text": body})
+        port.log.append(msg)
+        city = City(index=Index(), messages=port, history=port, agent_id=HOSP, inbound=msg)
+        started = time.perf_counter()
+        await h.mod.main(Need(summary=body, message=msg), city)
+        elapsed = time.perf_counter() - started
+        check(f"{label} senza need_id: nessuna lettura della casella intera, turno sotto 1 s "
+              f"({elapsed:.2f} s, letture={port.whole_reads})",
+              port.whole_reads == 0 and elapsed < 1 and not h.out(""), h)
+
+    # Un messaggio vero con need_id continua a funzionare (prova B lo copre per intero).
+    h = Harness("hospital.physiatry", HOSP, World(HOSP))
+    await h.turn(CUP_OWN, CONFIRM)
+    check("con need_id: confirm -> hold, commit e ricevuta come prima",
+          len(h.out(LEDGER, "hold")) == 1 and len(h.out(CUP_OWN, "booking.receipt")) == 1, h)
+
+
+async def prova_i() -> None:
+    """Scadenze in giorni di AGENDA (kit, ADR-124: sabato e domenica non esistono).
+
+    Un CUP di un'altra ASST cerca fisiatria B di giovedi': la scadenza arriva a lunedi'. Con i
+    giorni di calendario l'ospedale scartava ogni slot di lunedi' e rispondeva no_slots."""
+
+    print("Prova I - scadenze in giorni di agenda (giovedi' + 2 = lunedi')")
+
+    class Thursday(World):
+        def answer(self, text: str) -> str | None:
+            if text.split()[0] == "agenda":
+                return "agenda agenda_now=2026-11-19T08:00:00+01:00"
+            return super().answer(text)
+
+    rows = [
+        "slot_id=M-1 doctor_id=D-x1 facility=ME procedure=VIS-FIS at=2026-11-23T07:00:00+01:00 day=mon free=1",
+        "slot_id=T-1 doctor_id=D-x1 facility=ME procedure=VIS-FIS at=2026-11-24T09:00:00+01:00 day=tue free=1",
+    ]
+    h = Harness("hospital.physiatry", HOSP, Thursday(HOSP, {"VIS-FIS:1": slots_reply(HOSP, rows)}))
+    await h.turn(CUP_EXT, SEARCH)
+    body = " ".join(h.out(CUP_EXT, "offer"))
+    check("B di giovedi': offre lo slot di lunedi' (M-1), non quello di martedi' (T-1)",
+          "slot_id=M-1" in body and "slot_id=T-1" not in body and not h.out(CUP_EXT, "cancel"), h)
+
+
 async def run() -> None:
     await prova_a()
     await prova_b()
     await prova_c()
+    await prova_d()
+    await prova_e()
+    await prova_f()
+    await prova_g()
+    await prova_i()
+    await prova_h()
     print(f"\n{'TUTTO OK' if not FAILS else str(len(FAILS)) + ' FALLITE'}")
     sys.exit(1 if FAILS else 0)
 

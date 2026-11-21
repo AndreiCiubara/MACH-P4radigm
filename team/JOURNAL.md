@@ -1,5 +1,91 @@
 # Journal (la voce più recente in alto)
 
+## 2026-11-21 03:25 — Andrei (Claude) — Scadenze in giorni di agenda (CUP e ospedale)
+
+**Fatto**
+- Il kit (e19-rules.md, ADR-124): sabato e domenica di agenda non esistono, dopo il venerdì si riparte dal lunedì. B = 2 giorni di agenda, D = 5. Il codice (dall'esempio del kit, quindi probabilmente in tutte le squadre) usava `now + timedelta(days=N)`: di giovedì B finiva sabato e scartava ogni slot di lunedì; di venerdì non restava quasi niente.
+- Effetto: fisiatria B in inglese (solo h1, lun-mer) di giovedì/venerdì senza nessuno slot "in finestra", il CUP offriva lunedì come `relaxed=true` mescolato a slot oltre la scadenza, rifiutati con `reason=deadline`. Il verdetto contava `S` 20-47: i percorsi falliti della causa 1 in PROBLEMS.
+- Correzione: `_agenda_horizon(now, days)` conta solo i giorni feriali; usata nel CUP (`fitting`, offerte dei partner) e nell'ospedale (`fitting`, risposte alle ricerche dei CUP).
+- Test: `tools/test_cup_scadenze.py` (nuovo, 3 casi falliscono su main, controllo di metà settimana invariato) e prova I in `tools/test_facility.py`. Verdi anche test_cup_l5_vincoli, test_cup_medici, test_cup_recovery, test_fix e le prove dell'ospedale.
+
+**Problemi**
+- Consultorio e specialist hanno lo stesso calcolo (proprietari Hapca e Ismail): avvisati.
+- Il giudice conta la scadenza così? Il kit lo dice; da verificare in console sui prossimi B di giovedì/venerdì.
+
+**Prossimo passo**
+- Deploy CUP e ospedale, poi guardare in console percorsi B di fine settimana.
+
+## 2026-11-21 03:20 — Andrei (Claude) — Ospedale: livelli 6, 7 e 8 portati dal consultorio
+
+**Fatto**
+- L6: `fault.cancel` (o `hold.expired`, solo da Ledger o città) di una nostra prenotazione → a chi ha prenotato UN messaggio: `cancel reason=facility_cancelled booking_id=...` e sotto fino a 3 offerte, prima lo stesso medico, mai lo slot annullato; per un CUP con il suo `request_id` e i filtri lingua/genere della sua ricerca. Annullo ripetuto: nessun secondo messaggio. Codice di Hapca (`_rebook` e collegati), procedura di default VIS-FIS.
+- L7: stessa `request_id` = stesse offerte parola per parola, anche se il Ledger cambia; stesso confirm = stessa ricevuta reinviata una volta, mai un secondo hold (si somma a #46).
+- L8: rifiuti al CUP `cancel reason=prescription_expired|consent_missing|no_capacity` in minuscolo, gli altri `hold_refused ... ledger_code=<CODICE>`; P2 rilegge `rules` sul confirm di un CUP esterno (`_fresh_rules`).
+- La correzione della conformance (#67) resta: nessuna risposta ai `need.request` senza `request_id`/`procedure`/`service_type` (prova E verde).
+- Test: prove F (L6) e G (L8) nuove; A e B aggiornate a L7/L8. Su `main` fallivano 18 controlli nuovi o aggiornati; qui A, B, D, E, F, G verdi 5 volte su 5, C fallisce come atteso. `test_fix.py` verde, card valida.
+
+**Problemi**
+- Il formato dell'annullo (`fault.cancel`, `hold.expired`) non è nel kit: letto in modo largo come nel consultorio. Da verificare in console al primo annullo vero.
+- `tools/test_mach12_struttura.py` sull'ospedale: 8 controlli MACH-1.2 (giorni/orari, offerte rilassate) falliscono come prima. È lavoro di livello 5, non in questo compito.
+
+**Prossimo passo**
+- Deploy dell'ospedale dopo la 1.0.1 (Opus), poi guardare in console un percorso con `fault.cancel`.
+## 2026-11-21 02:45 — Andrei (Claude) — Ospedale: la causa vera di custody.ack
+
+**Fatto**
+- Dopo #67 la conformance falliva ancora. Causa: `main()` chiama `city.history(need_id=message.need_id)` anche senza need_id; le prove della suite non ne hanno, e senza need_id l'SDK legge TUTTA la casella (fino a 5 pagine firmate da 200, una dopo l'altra, `city_sdk/http.py`). L'ospedale ha ~1400 messaggi: il turno dura secondi e `custody.ack` smette di aspettare il rinnovo dopo 5 s.
+- GP e CUP escono prima della lettura se manca need_id (per questo passano sempre); consultorio e specialist leggono tutta la casella ma è piccola (1 pagina). Non c'entra la dimensione del file.
+- Correzione: `if not message.need_id: return` prima di `history`, come GP e CUP. Test: prova H (casella che costa 3 s letta senza need_id): fallisce su `main`, verde qui. A, B, D, E, H verdi; C come atteso; test_fix verde; card valida.
+
+**Problemi**
+- Consultorio e specialist hanno lo stesso schema: passeranno sempre meno con la casella che cresce. Avvisati Hapca e Ismail.
+
+**Prossimo passo**
+- Deploy della 1.0.1 con questa correzione (Opus), poi la PR #70 (livelli 6-8).
+
+## 2026-11-21 03:00 — Ismail (Opus) — Livelli 5-6: city.find, orologio, pagine, riprenotazione
+
+**Fatto (online)**
+- CUP 1.0.9-1.0.18: h3 solo per `ti` (142); log `cup.partners`/`cup.partner_reply`/`cup.find` (GET /v1/logs?agent_id=agent%3Aez8cb7j167p2&q=cup.); **city.find restituisce role=hospital, non facility: il filtro scartava tutte le 26 strutture** (ora 25 partner); orologio dell'agenda = ultimo agenda_now + tempo reale x60; dopo aver chiesto una pagina del mondo aspetta nello stesso turno (prima il caso restava fermo 3-5 minuti); livello 6: cancel della struttura dopo la ricevuta riapre il caso e riprenota (prima era ignorato); `hold_refused` e codici minuscoli MACH-1.2. PR #42 di Abed (vincoli L5) unita.
+- Specialist 1.0.3: risponde alle need.request dei CUP delle altre ASST (prima le ignorava). Test: tools/test_specialist_ricerca.py.
+- Consultorio 1.0.3: MACH-1.2 e livelli 6-7 di Hapca (PR #44, #61). Il livello 8 di Hapca è su main, da pubblicare (1.0.4).
+
+**Problemi**
+- Ospedale fermo alla 1.0.0: conformance `custody.ack ... got renews=[] acks=[]` anche dopo la PR #67 di Andrei (sonde need.request senza request_id). Il consultorio, simile e più grande, passa.
+- Al livello 4-5 i partner rispondono quasi sempre `no_availability`: scarsità vera, non bug.
+- Errore mio: PR #43 ha messo su main una riga che non compilava (test fallito nascosto da `| tail -1`). Riparato con #45 prima di qualsiasi deploy. Regola: controllare l'exit code dei test, mai dietro una pipe.
+
+**Prossimo passo**
+- Andrei: causa vera di custody.ack nell'ospedale, poi livelli 6-8 nell'ospedale. Hapca: TRUST RING (impostori dalle 10:00).
+
+## 2026-11-21 02:40 — Andrei (Claude) — Ospedale: perché la 1.0.1 non passa la conformance
+
+**Fatto**
+- Letta la suite della città (`city_conform`, nel Python di city-cli): le prove sono `need.request` con corpo `service=lab summary=visit` da `agent:t05/osp-x`, un agente che esiste solo nella suite. La suite conta come effetto ogni messaggio che l'agente *manda* (`sent`), anche se arriva durante la richiesta successiva; `custody.ack` aspetta il rinnovo del lease al massimo 5 s, e l'harness rinnova solo a brain finito.
+- Causa: `_is_search` dell'ospedale prendeva ogni `need.request` da un agente per una ricerca di un CUP e rispondeva `cancel ... reason=procedure_missing` al mittente della prova. Effetto in più → `invoke.signature: effect` e `invoke.idempotency: conflict effect`; invio a un agente inesistente lento → `custody.ack` renews=[] acks=[]. Il consultorio scrive solo al Ledger (non contato in `sent`), per questo passa anche con 1744 righe.
+- Correzione (`asst/hospital/agent/agent.py`, +5 righe): un `need.request` è una ricerca solo se ha `request_id`, `procedure` o `service_type`. Le ricerche vere (nostro CUP, formato del kit) li hanno sempre.
+- Test: prova E in `tools/test_facility.py` (prove della suite con `city_conform.world.good_agent` + Ledger lento 1 s): su `main` 4 controlli falliscono, qui tutti verdi. Prove A, B, D verdi; C fallisce come atteso.
+
+**Problemi**
+- In locale `custody.ack` fallisce anche per l'agente di riferimento del kit: la suite in processo non aspetta il rinnovo. Conferma vera solo con il deploy.
+
+**Prossimo passo**
+- Deploy dell'ospedale (Opus sul PC di Ismail) e `city --json status agent:bb01ggxymm05`.
+
+## 2026-11-21 01:35 — Andrei (Claude) — Ospedale: un solo commit per hold, nessun cancel dopo la ricevuta
+
+**Fatto**
+- Riprodotto 069/099 in `tools/test_facility.py`, prova D: Ledger che mette la risposta subito nella cronologia e apre anche un turno suo, cronologia con 20 ms di ritardo. Sul codice di `main` l'ospedale manda due `commit` per H-1, poi `booking.receipt` e subito `cancel ... reason=facility_cancelled` (stessa sequenza dell'Arena). 7 controlli su 9 falliscono.
+- Causa: il turno del `confirm` (`_finish_booking` -> `_on_held`) e il turno della riga `held` leggono il caso prima che l'altro abbia scritto il `commit`, quindi `_our_commit` è falso in tutti e due. Il secondo `commit` è rifiutato e `_on_refused` manda il cancel.
+- Correzione minima in `asst/hospital/agent/agent.py`: `_claim()` in memoria prima del primo `await` (un `hold` per slot e need, un `commit` per hold, una ricevuta per booking); `_on_refused` non annulla dopo una ricevuta valida né su `DUPLICATE` di un commit. Il file resta solo ospedale.
+- Prove A, B, D verdi 10 volte su 10; C fallisce come atteso (file ridotto). `test_fix.py` verde. `city card validate hospital` ok.
+
+**Problemi**
+- La guardia vale per un processo: con più repliche dello stesso agente due turni potrebbero ancora finire su processi diversi.
+- 099 ha anche 15 `hold` per 15 `confirm`: con questa correzione due confirm uguali in parallelo fanno un solo hold, ma i confirm del 099 erano su offerte diverse. Da riguardare in console dopo il rilascio.
+
+**Prossimo passo**
+- Review e rilascio dell'ospedale (Claude sul PC di Ismail), poi verificare in console un percorso fisiatria con una sola ricevuta e nessun cancel.
 ## 2026-11-21 01:28 — Abed — Vincoli combinati e alternative locali del CUP
 
 **Fatto**
