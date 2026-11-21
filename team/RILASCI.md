@@ -13,17 +13,19 @@ Chi rilascia aggiunge la riga **subito dopo** `city deploy` / `city rollback`, n
 
 ## Online ora
 
-Controllato con `city --json status` alle 11:45 UTC.
+Controllato con `city --json status` alle 13:11 UTC.
 
 | Agente | ID | Versione | Dalle (UTC) | Deployment | Rollback a |
 |---|---|---|---|---|---|
-| gp | `agent:rng5wcrzvhsj` | 1.0.7 | 11:35 | `dep-00f0f71e97ab4a988ef0e4bb1ea82243` | 1.0.6 |
+| gp | `agent:rng5wcrzvhsj` | 1.0.8 (#135) | ~12:55 | non annotato (Andrei) | 1.0.7 |
 | booking_centre | `agent:ez8cb7j167p2` | 1.0.27 (#118, senza #119) | 12:07 | `dep-dd35e91a32ac49fe948493ddac02d1f9` | 1.0.26 secondo build (con #119) o 1.0.25 |
 | hospital | `agent:bb01ggxymm05` | 1.0.7 | 10:47 | `dep-bbe98f223dff429490fb412e3eaa7e39` | 1.0.6 |
-| specialist | `agent:sh35cbsy287d` | 1.0.8 | 11:58 | `dep-0529d8ed84554da29972a22e62022443` | 1.0.7 |
+| specialist | `agent:sh35cbsy287d` | 1.0.10 (#136, #138) | 13:07 | `dep-f3413d265c0f4795b90a34a5fbc8e2dd` | 1.0.9 |
 | family_counseling | `agent:nkh372rd16yq` | 1.0.14 | 11:45 | `dep-a3b16f15ea954d64814b20edde0e05f6` | 1.0.13 |
 
-Prossimi numeri (card su `main`): CUP 1.0.28, GP 1.0.8, ospedale 1.0.8, specialist 1.0.9, consultorio 1.0.15. Scale: CUP e GP un pod, concorrenza 32.
+Prossimi numeri (card su `main`): CUP 1.0.28, GP 1.0.9, ospedale 1.0.8, specialist 1.0.11, consultorio 1.0.15.
+Scale: **tutti e cinque un pod, concorrenza 32** (13:11). `city --json status <agente>` mostra lo scale: dopo ogni deploy controllalo e, se non è 1-1 c32, riapplica `city scale <agente> --min 1 --max 1 --concurrency 32`.
+Le ondate di cittadini arrivano ai minuti :11, :31 e :51: niente deploy né scale nei 10 minuti dopo.
 
 ## Registro
 
@@ -67,4 +69,10 @@ Prossimi numeri (card su `main`): CUP 1.0.28, GP 1.0.8, ospedale 1.0.8, speciali
 | 21/11 11:58 | specialist | 1.0.8 | deploy (Ismail/Opus) | `dep-0529d8ed84554da29972a22e62022443` | `00cf662` | regola P2 in vigore (agenda 29/12 08:00): hold cross-ASST con `cross_asst_consent_ref`/`cross_consent_ref` quando il CUP li manda separati da `consent_ref` (#129). Conformance PASS. |
 | 21/11 11:58 | booking_centre, gp | — | `city scale --min 1 --max 1 --concurrency 32` (Ismail/Opus) | — | — | era 8 (05:48). Export 10:53-11:53 UTC: alle 11:31:38-51 circa 60 cittadini scrivono al CUP insieme, 37 non ricevono mai risposta (e 5 al GP). Un solo pod: con più repliche due pod gestirebbero lo stesso caso. |
 | 21/11 12:07 | booking_centre | 1.0.27 | deploy (Ismail/Opus) + `city scale --concurrency 32` | `dep-dd35e91a32ac49fe948493ddac02d1f9` | `7337b26` | **tolta la #119** (B a 20 ore): export 10:53-11:53 UTC, dopo le 11:18 i rifiuti per scadenza per offerta raddoppiano (0,45 -> 0,90) e le conferme nei falliti scendono da 16 a 1 (#131). Contiene #118. Scale riapplicato dopo il rilascio. Conformance PASS. |
+| 21/11 12:24 | family_counseling | — | `city scale --min 1 --max 1 --concurrency 32` (Ismail/Opus) | — | — | era 8. Export 12:14 UTC: il consultorio risponde alle conferme 8-11 minuti dopo (i suoi turni aspettano il Ledger fino a 420 s e durante un'ondata i posti finiscono): 3 `cancel reason=past` su slot ancora 2,7-8,5 ore d'agenda avanti al momento della conferma. |
+| 21/11 ~12:55 | gp | 1.0.8 | deploy (Andrei) | non annotato | `f1f989a` | #135: un 5xx di `city.history` non chiude più il turno; `prescribed` atteso fino a 420 s (era 90); world letto nella storia fino a 180 s. Card su `main` portata a 1.0.9 alle 13:12 (il bump non era stato committato). |
+| 21/11 12:56 | gp | — | `city scale --concurrency 32` riapplicato (Ismail/Opus) | — | — | dopo la 1.0.8: un turno del GP può durare fino a 10 minuti, con concorrenza 8 il GP resterebbe muto a ogni ondata. |
+| 21/11 12:58 | specialist | 1.0.9 | deploy (Ismail/Opus) + scale 32 | `dep-49547ee0b2fa47eaa02c34b54bde1188` | `498fdd5` | #136: dopo l'hold il turno della conferma legge la storia fino a 180 s per `held` e `committed`, come ospedale e consultorio. Export 11:08-11:53: 11 conferme allo specialist mai risposte e 11 `facility_cancelled`. Conformance PASS (1m19s). |
+| 21/11 13:07 | specialist | 1.0.10 | deploy (Ismail/Opus) + scale 32 | `dep-f3413d265c0f4795b90a34a5fbc8e2dd` | `8ece550` | #138: una riga `committed` nuova chiude l'attesa anche se il `booking_id` del Ledger è diverso dall'`hold_id` (caso riprodotto da Abed: la ricevuta non partiva nel turno; dalla 1.0.9 si aspettavano anche 180 s a vuoto). Conformance PASS. |
+| 21/11 13:11 | hospital | — | `city scale --min 1 --max 1 --concurrency 32` (Ismail/Opus) | — | — | lo scale non era mai stato impostato (default della piattaforma). I turni della conferma aspettano fino a 180 s: un solo pod caldo come gli altri quattro agenti. |
 Commit: per le righe fino alle 07:29 è il commit del bump della card (il codice rilasciato è quello del suo genitore su `main`); dalle prossime, lo SHA di `main` rilasciato. Le righe con «—» sono ricostruite dai commit: chi ha fatto quei deploy può completare il deployment.
