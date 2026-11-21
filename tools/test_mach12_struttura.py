@@ -423,12 +423,47 @@ async def regole_a_meta_partita() -> None:
               ("slot_id=R-U" in text) == expected, h)
 
 
+# --- Scadenze B e D in giorni di agenda (il weekend non esiste, kit ADR-124) -------------------------
+# Come l'ospedale (#77): con i giorni di calendario un CUP di un'altra ASST che cerca B di giovedi'
+# si vedeva scartare ogni slot di lunedi' (la finestra chiudeva sabato) e riceveva no_availability.
+
+
+class Thursday(tf.World):
+    def answer(self, text: str) -> str | None:
+        if text.split()[0] == "agenda":
+            return "agenda agenda_now=2026-11-19T23:17:00+01:00"  # giovedi' sera, come il caso 211
+        return super().answer(text)
+
+
+async def scadenze_in_giorni_di_agenda() -> None:
+    print(f"Scadenze B e D in giorni di agenda ({ROLE})")
+    mon = slot("M-mon", "2026-11-23T09:30:00.000Z", "mon")   # lunedi' 10:30: B di giovedi' + 2 giorni
+    tue = slot("M-tue", "2026-11-24T09:30:00.000Z", "tue")   # martedi' 10:30: oltre B
+    wed = slot("M-wed", "2026-11-25T09:30:00.000Z", "wed")   # mercoledi' 10:30: D di giovedi' + 4 giorni
+    fri = slot("M-fri", "2026-11-27T09:30:00.000Z", "fri")   # venerdi' 27: oltre i 5 giorni di agenda
+
+    def thursday(rows):
+        return tf.Harness(CAP, ME, Thursday(ME, {f"{PROC}:1": tf.slots_reply(ME, rows)}))
+
+    h = thursday([mon, tue])
+    await h.turn(CUP, search("rq-T1", "").replace("priority=D", "priority=B"))
+    out = " ".join(replies(h))
+    check("B di giovedi': offre lunedi' (M-mon), non martedi' (M-tue), senza relaxed=",
+          "slot_id=M-mon" in out and "slot_id=M-tue" not in out and "relaxed=" not in out, h)
+    h = thursday([wed, fri])
+    await h.turn(CUP, search("rq-T2", ""))
+    out = " ".join(replies(h))
+    check("D di giovedi': offre mercoledi' (4 giorni di agenda), non venerdi' 27",
+          "slot_id=M-wed" in out and "slot_id=M-fri" not in out, h)
+
+
 async def run() -> None:
     await righe_vere()
     await criteri_estesi()
     await offerte_rilassate()
     await sedia_a_rotelle()
     if ROLE == "family_counseling":
+        await scadenze_in_giorni_di_agenda()
         await riprenota_cittadino()
         await riprenota_cup()
         await idempotenza()

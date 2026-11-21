@@ -35,6 +35,20 @@ _DOCTORS: dict[str, tuple[frozenset[str], str, frozenset[str]]] = {
     "c1": (frozenset({"it", "en"}), "f", frozenset({"mon", "tue", "wed", "thu", "fri"})),
 }
 _DEADLINE_DAYS = {"B": 2, "D": 5}
+
+
+def _horizon(now: datetime, priority: str | None) -> datetime:
+    """End of the priority window. B and D count AGENDA days: Saturday and Sunday do not exist
+    (kit, ADR-124), so B on a Thursday ends on Monday, not on Saturday."""
+
+    days = _DEADLINE_DAYS.get(priority or "")
+    if days is None:
+        return now + timedelta(days=14)
+    at = now
+    while days > 0:
+        at += timedelta(days=1)
+        days -= at.weekday() < 5
+    return at
 _LOG = logging.getLogger("care")
 # The Relay accepts a ledger reply and then the agent rejects the push, so the reply sits in
 # the case history and never opens a turn. Wait briefly and read it back from history.
@@ -319,7 +333,7 @@ def fitting(
     elif priority == "P":
         horizon = None
     else:
-        horizon = now + timedelta(days=_DEADLINE_DAYS.get(priority or "", 14))
+        horizon = _horizon(now, priority)
     earliest = now + _LEAD
     chosen: list[tuple[datetime, dict[str, str]]] = []
     for line in lines:
@@ -1283,7 +1297,7 @@ def _facility_slots(
         horizon = None
         earliest = now + _LEAD
     else:
-        horizon = now + timedelta(days=_DEADLINE_DAYS.get(priority or "", 14))
+        horizon = _horizon(now, priority)
         earliest = now + _LEAD
     chosen: list[tuple[datetime, dict[str, str]]] = []
     reserved = 0
