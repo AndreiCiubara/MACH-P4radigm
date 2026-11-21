@@ -1,5 +1,16 @@
 # Journal (la voce più recente in alto)
 
+## 2026-11-21 13:00 — Ettore (Claude) — Vision 2027 con il report su Milano e i suoi MVP
+
+**Fatto**
+- `team/pitch.md` aggiornato: «le stazioni sono accessibili, i viaggi non sempre». Gli MVP del report diventano moduli del percorso di cura: Agente Percorsi del Comune (dall'Accessible Journey Agent), controllo del giorno prima (dal Mobility Recovery), segnalazione delle barriere, orari in caso di caldo. Night Mobility ridotto a vincolo di orario; Transport Poverty Monitor dopo il pilota; Urban Exposure scartato.
+- Architettura con due titolari: l'ASST decide l'appuntamento, il Comune risponde sul viaggio, nessun dato sanitario al Comune.
+- Pilota spostato nel Municipio 8 (Quarto Oggiaro–Vialba–Musocco, transport poverty); demo di Lucia a Quarto Oggiaro; il 77,7% sostituito con l'accessibilità completa della metro 2025.
+- Prototipo facoltativo per la finale: Agente Percorsi simulato su GTFS DS929, 3 casi.
+
+**Prossimo passo**
+- Ettore: fonti della sezione 11 (taxi, AREU, Transform Transport), interviste; sviluppatori: percorso con check-in, fattibilità del prototipo.
+
 ## 2026-11-21 12:15 — Ettore (Claude) — Vision 2027 per la finale, sui problemi di Milano
 
 **Fatto**

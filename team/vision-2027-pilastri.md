@@ -1,7 +1,7 @@
 # Vision 2027 — Mobilità, ambiente, accessibilità
 
 > Documento di lavoro di Ettore (pitch e vision) per la finale del Milano Agentic City Hackathon. Scritto il 21/11/2026.
-> **La versione per la finale è `team/pitch.md`** (problemi di Milano, demo di Lucia, scaletta aggiornata: sostituisce la 10.2 e la 7.1 di questo file). Qui restano i dettagli. Qui ci sono i tre pilastri, il pilota 2027, il business case e la scaletta da 9 minuti.
+> **La versione per la finale è `team/pitch.md`** (problemi di Milano, MVP, Agente Percorsi del Comune, pilota nel Municipio 8, demo di Lucia e scaletta: sostituisce le sezioni 7.1, 8.1 (contesto) e 10.2 di questo file). Qui restano i dettagli. Qui ci sono i tre pilastri, il pilota 2027, il business case e la scaletta da 9 minuti.
 
 **Come leggere le etichette.** Ogni affermazione è di uno di questi quattro tipi:
 
