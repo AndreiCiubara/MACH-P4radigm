@@ -1,5 +1,7 @@
 # Vision 2027 — p4radigm
 
+> Approfondimento su mobilità, ambiente e accessibilità, pilota 2027, business case e scaletta da 9 minuti: `team/vision-2027-pilastri.md`.
+
 > **Nel 2027 un cittadino con una ricetta non cerca più un posto. Il posto lo raggiunge, dentro i tempi della sua priorità, anche in un'altra ASST. E nessuno gli comunica niente che il registro non abbia già scritto.**
 
 ---

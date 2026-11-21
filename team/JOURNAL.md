@@ -1,5 +1,18 @@
 # Journal (la voce più recente in alto)
 
+## 2026-11-21 11:30 — Ettore (Claude) — Vision 2027: mobilità, ambiente, accessibilità
+
+**Fatto**
+- `team/vision-2027-pilastri.md`: tesi («una prenotazione è riuscita quando la visita avviene»), regola dei conflitti, tre pilastri con funzioni M1-M3, tre scenari e conversazione dimostrativa, pilota di 90 giorni con 8 indicatori e controllo di equità, business case, tabella delle priorità, scaletta di 6 slide per 9 minuti, domande della giuria, fonti con data.
+- Ogni affermazione ha un'etichetta: [KIT], [TEAM] da verificare in console, [SIM], [2027].
+
+**Problemi**
+- Il kit pubblico (commit `6e722d9`) è più recente di `docs-kit/`: aggiunge il profilo del cittadino (disabilità, auto, classe Euro) e il tono. Va aggiornata la copia locale.
+- Criteri della giuria non trovati nel kit; siti istituzionali bloccati dalla rete di questo ambiente: fonti lette solo come risultati di ricerca.
+
+**Prossimo passo**
+- Confermare i criteri con gli organizzatori; risposte degli sviluppatori alle domande della sezione 11.3 (check-in in console, `accessibility` del registro, MACH-1.2 nell'ospedale).
+
 ## 2026-11-21 10:45 — Ettore (Claude) — Vision 2027
 
 **Fatto**
