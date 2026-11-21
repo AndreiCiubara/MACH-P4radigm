@@ -1,5 +1,13 @@
 # Journal (la voce più recente in alto)
 
+## 2026-11-21 13:30 — Ettore (Claude) — Vision 2027 definitiva: Cura Raggiungibile
+
+**Fatto**
+- `team/pitch.md` riscritto sui quattro criteri della giuria (Pertinenza, Impatto, Fattibilità, Trasparenza). Nome del servizio: Cura Raggiungibile. Cinque promesse al cittadino, ognuna con un indicatore. Impatto per gruppo con regola di arresto. Fattibilità con dati esistenti e mancanti, piano B senza interfaccia ATM (controllo manuale dell'operatore), persone e 90 giorni. Trasparenza: cosa vede il cittadino, tabella «chi decide cosa», indicatori pubblici mensili.
+
+**Prossimo passo**
+- Ettore: interviste, fonti, prova a voce con cronometro (8:30 più margine).
+
 ## 2026-11-21 13:00 — Ettore (Claude) — Vision 2027 con il report su Milano e i suoi MVP
 
 **Fatto**

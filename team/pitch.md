@@ -1,153 +1,124 @@
-# Vision 2027 — p4radigm: la strada per la cura
+# Vision 2027 — p4radigm: Cura Raggiungibile
 
-> **Versione per la finale**, aggiornata con il report «Milano: accessibilità urbana, mobilità e ambiente» (21/11/2026) e con i suoi MVP.
-> Dettagli su business case, indicatori e scenari: `team/vision-2027-pilastri.md`.
+> **Versione definitiva per la finale.** È organizzata sui quattro criteri della giuria: Pertinenza, Impatto, Fattibilità, Trasparenza. Il quinto criterio, la qualità del pitch, è coperto dalla scaletta della sezione 7.
+> Approfondimenti (business case, emissioni, scenari, indicatori completi): `team/vision-2027-pilastri.md`.
 >
-> **Etichette:**
-> - **[KIT]** scritto nel kit della sandbox;
-> - **[TEAM]** codice o test nella nostra repo, da confermare in console;
-> - **[SIM]** simulazione;
-> - **[2027]** proposta per il pilota;
-> - **[REPORT]** dato preso dal report, fonte citata lì e non riaperta da noi.
+> **Etichette:** **[KIT]** scritto nel kit della sandbox · **[TEAM]** codice o test nostro, da confermare in console · **[SIM]** simulazione · **[2027]** proposta per il pilota · **[REPORT]** dato del report su Milano del 21/11/2026, fonte citata lì · **[VERIFICATO]** controllato da noi con una ricerca.
 
 ---
 
-## In una frase
+## La Vision in un minuto
 
-> **Le stazioni sono accessibili. I viaggi non sempre.**
-> Nel 2027 l'ASST e il Comune lavorano insieme. L'agente del Comune dice se un appuntamento è raggiungibile per quella persona, oggi. Gli agenti dell'ASST, se non lo è, **spostano l'appuntamento** prima che la persona rinunci alla cura.
+**Il problema.** Nel 2025 Milano ha reso accessibili tutte le stazioni della metro. Eppure una persona in carrozzina può non arrivare alla sua visita: l'ascensore dove cambia linea è guasto, il marciapiede davanti all'ambulatorio ha un paletto, nel pomeriggio ci sono 34 gradi. **Le stazioni sono accessibili. I viaggi non sempre.**
 
-## Sintesi (130 parole)
+**L'idea.** Un navigatore può cambiare strada. Solo chi gestisce l'agenda può cambiare l'appuntamento. *Cura Raggiungibile* unisce due agenti:
+- **l'Agente Percorsi del Comune**, che dice se un viaggio è fattibile per quella persona, oggi, e cosa non riesce a verificare;
+- **gli agenti dell'ASST**, che scelgono o spostano l'appuntamento entro la priorità decisa dal medico.
 
-Milano ha una delle reti di trasporto più estese d'Italia e molti dati pubblici. Il problema, dice il report, **non è la mancanza di dati ma la loro frammentazione**: ATM conosce gli ascensori, ARPA l'aria, il Comune le strade, ISTAT le persone. Nessuno risponde alla domanda di chi deve andare a una visita: *«ce la faccio ad arrivare, io, domani alle 15?»*
+**Le cinque promesse al cittadino** (ognuna ha un indicatore nella sezione 3):
+1. **Non parti per una visita annullata.**
+2. **Se il viaggio diventa impossibile, ti proponiamo un'alternativa prima che tu esca di casa.**
+3. **Non ti diciamo mai "accessibile" se non l'abbiamo verificato.**
+4. **Quando chiedi una persona, risponde una persona.**
+5. **I tuoi dati sanitari non escono dall'ASST.**
 
-Proponiamo due agenti con due mestieri diversi:
-- **l'Agente Percorsi del Comune** mette insieme ascensori, fermate, barriere segnalate e caldo, e dice cosa è verificato e cosa no;
-- **gli agenti dell'ASST** (i cinque che abbiamo costruito in gara) usano quella risposta per scegliere o spostare l'appuntamento, dentro la priorità decisa dal medico.
-
-Regola: *prima sicuri, poi raggiungibili, poi scelti, poi più sostenibili.* Pilota di 90 giorni nel Municipio 8, dove la vulnerabilità sociale incontra il trasporto più debole.
+**Il pilota.** 90 giorni nel Municipio 8 (Quarto Oggiaro–Vialba–Musocco), dove la vulnerabilità sociale incontra il trasporto pubblico più debole. Si misurano le **visite avvenute, gruppo per gruppo**. Si ferma se un gruppo peggiora.
 
 ---
 
-## 1. Il problema a Milano, e chi lo vive
+## 1. PERTINENZA — quanto è urgente per Milano, e chi lo vive
 
-### 1.1 I numeri della slide 1
+### 1.1 Perché è urgente oggi
 
-| Fatto | Fonte | Stato | Perché conta per una visita |
-|---|---|---|---|
-| Nel 2025 **tutte le stazioni metro** nel Comune hanno raggiunto l'accessibilità motoria; a febbraio 2026 sono entrati in servizio **43 nuovi ascensori e 28 montascale** | Comune (Report Mobilità 2025), ATM | [REPORT]; coerente con la nostra ricerca (comunicato ATM, febbraio 2026) | **Un solo impianto guasto** basta a interrompere un viaggio. «Accessibile» riguarda la stazione, non il viaggio intero. |
-| **65 taxi attrezzati su 5.243 licenze**; delle 50 nuove licenze riservate a veicoli accessibili, 10 assegnate | Comune, 2025 | [REPORT]; una nostra ricerca riportava 13 veicoli in più, quindi **da riconciliare** | Il piano B di chi è in carrozzina è scarso: va organizzato in anticipo, non all'ultimo minuto. |
-| **66 giorni oltre il limite di PM10** a viale Marche nel 2025, contro i 35 consentiti | Legambiente, Mal'Aria 2026 | **Verificato** | Nei giorni critici chi è fragile vorrebbe muoversi meno, ma la visita è fissata. |
-| Caldo estremo: **18 distretti ad alta vulnerabilità (23% della popolazione)**, dove il rischio di emergenze cardiovascolari aumenta del **22%** (studio su 64.881 emergenze). Tra i più vulnerabili Buenos Aires–Porta Venezia e Loreto–Casoretto | Politecnico–AREU (DEIB) | [REPORT] | **Il caldo è un tema sanitario.** Spostare una visita al mattino in un giorno di allerta è una decisione di servizio, non un consiglio clinico. |
-| **Transport poverty**: Quarto Oggiaro–Vialba–Musocco, Bovisasca, Figino, Quinto Romano, Baggio, Barona, Chiaravalle tra le zone dove alta vulnerabilità sociale coincide con basso accesso al trasporto pubblico | Transform Transport / Politecnico | [REPORT] | Chi abita lì impiega di più ad arrivare a una visita e ha meno alternative. |
-| Corse giornaliere 2016-2024: **metro +33%**, ma **tram −19%, filobus −17%, bus −15%** | TRASPOL, Politecnico | [REPORT] | Pesa di più dove la metro non c'è. |
-| **57% delle donne** contro il 28% degli uomini ha paura a camminare da sola di notte; il 20,2% delle donne non esce la sera per paura | Percorso partecipativo del Comune, 2024 | [REPORT]; il Comune precisa che percezione e reati non coincidono | Un appuntamento tardo pomeriggio d'inverno può significare un rientro col buio. |
-| **Non esiste un dataset pubblico dei marciapiedi** (larghezza, gradini, rampe, ostacoli) | Report | [REPORT] | È il dato mancante più importante. Le segnalazioni dei pazienti possono aiutare a costruirlo. |
+| Fatto | Fonte | Cosa significa |
+|---|---|---|
+| **Tutte le stazioni metro accessibili nel 2025**; 43 ascensori e 28 montascale nuovi a febbraio 2026 | Comune, ATM [REPORT] | Le infrastrutture ci sono. Il problema adesso è la **catena** del viaggio: basta un anello rotto. |
+| **65 taxi attrezzati su 5.243 licenze**; 10 delle 50 nuove licenze riservate assegnate | Comune, 2025 [REPORT] | Quando la catena si rompe, il piano B per chi è in carrozzina quasi non esiste. |
+| Il caldo estremo aumenta del **22%** il rischio di emergenze cardiovascolari in **18 distretti** dove vive il **23%** dei milanesi | Politecnico–AREU [REPORT] | Il caldo è un problema sanitario e colpisce in modo diseguale. |
+| **66 giorni oltre il limite di PM10** a viale Marche nel 2025, contro i 35 consentiti | Legambiente, Mal'Aria 2026 [VERIFICATO] | Chi è fragile vorrebbe uscire meno nei giorni critici, ma la visita è fissata. |
+| Tra il 2016 e il 2024 la metro è cresciuta del 33%, ma tram **−19%**, filobus **−17%**, bus **−15%** | TRASPOL, Politecnico [REPORT] | Pesa di più dove la metro non arriva, cioè in periferia. |
+| **Non esiste un dataset pubblico dei marciapiedi** (gradini, larghezza, rampe, ostacoli) | Report; il Comune stesso prevede di «perfezionare la mappatura» delle barriere nel DUP 2025-2027 [REPORT] | È il dato che manca per dire se un viaggio è davvero accessibile. |
+| Il nuovo piano nazionale liste d'attesa 2026-2028 vuole **tutte le agende nel CUP e la disdetta obbligatoria** | Quotidiano Sanità [ricerca, da riaprire] | Le visite perse costano al sistema: arriva un obbligo di gestirle meglio. |
 
-### 1.2 Chi lo vive (criterio 1 della giuria)
+**Perché proprio adesso:** l'infrastruttura c'è, i dati ci sono, l'obbligo di gestire le agende arriva. Manca solo chi mette insieme queste informazioni nel momento in cui si sceglie un appuntamento.
 
-- **Persone in carrozzina o con deambulatore**: per loro il viaggio è una catena (mezzo, fermata, ascensore, attraversamento, marciapiede, ingresso) e basta un anello rotto.
-- **Anziani** nei quartieri vulnerabili al caldo e lontani dalla metro.
-- **Donne e lavoratori** che rientrano la sera.
-- **Caregiver**, che organizzano il viaggio di un'altra persona.
+### 1.2 Chi lo vive
 
-### 1.3 Perché proprio il viaggio verso la cura
+| Chi | Il suo ostacolo a Milano | Fonte |
+|---|---|---|
+| **Persone in carrozzina o con deambulatore** | Una catena di sei anelli: mezzo, fermata, ascensore, attraversamento, marciapiede, ingresso | [REPORT], PEBA, LEDHA (1.024 segnalazioni nel 2025, non solo Milano) |
+| **Anziani nei distretti vulnerabili al caldo** (per esempio Buenos Aires–Porta Venezia, Loreto–Casoretto) | Caldo, tempi di cammino lunghi, impianti da cui dipendono | Politecnico–AREU [REPORT] |
+| **Residenti delle periferie con poco trasporto** (Quarto Oggiaro–Vialba–Musocco, Figino, Baggio, Barona, Chiaravalle) | Più cambi, più attesa, meno alternative | Transform Transport [REPORT] |
+| **Donne che rientrano la sera** | Il 57% ha paura a camminare da sola di notte (contro il 28% degli uomini); il 20,2% non esce la sera | Comune, 2024 [REPORT]; percezione e reati non coincidono |
+| **Caregiver** | Organizzano il viaggio di un'altra persona, spesso a distanza | Ipotesi da verificare con le interviste (sezione 8) |
 
-Il report porta come esempio del problema «orizzontale» proprio questo: *«raggiungi questa visita medica in carrozzina evitando caldo, ascensori guasti e tratti pedonali problematici»*. È il nostro caso.
+### 1.3 Perché il viaggio verso la cura, e non un viaggio qualunque
+
+Il report usa come esempio del problema irrisolto proprio questo: *«raggiungi questa visita medica in carrozzina evitando caldo, ascensori guasti e tratti pedonali problematici»*.
 
 | Un viaggio qualunque | Il viaggio verso una visita |
 |---|---|
-| Se salta, si rimanda | Se salta, la priorità clinica scade e il posto va perso. In Lombardia circa una visita prenotata su dieci non avviene: dato regionale dichiarato alla stampa, da verificare |
-| Un navigatore cambia **strada** | Solo chi gestisce l'agenda può cambiare **orario, sede o giorno** |
-| Spesso deciso all'ultimo minuto | **Noto in anticipo**: si può controllare il giorno prima |
-| Fatto spesso da persone autonome | Fatto spesso da persone **fragili** |
+| Se salta, si rimanda | Se salta, **la priorità clinica scade** e il posto va perso |
+| Un navigatore cambia strada | **Solo chi gestisce l'agenda cambia orario, sede o giorno** |
+| Spesso deciso all'ultimo minuto | **Noto con giorni di anticipo**: si può controllare prima |
+| Fatto spesso da persone autonome | Fatto spesso da **chi ha più ostacoli** |
 
 ---
 
-## 2. Dagli MVP del report alla nostra Vision
+## 2. Come funziona Cura Raggiungibile
 
-Il report propone sette MVP. Non li rifacciamo tutti, e non cambiamo progetto: **li colleghiamo al percorso di cura che abbiamo già costruito.**
-
-| MVP del report | Cosa ne facciamo | Perché | Priorità |
-|---|---|---|---|
-| **Accessible Journey Agent** | Diventa l'**Agente Percorsi del Comune**. Il CUP gli chiede, per ogni offerta: «questa visita è raggiungibile per questa persona?» | È il cuore: senza questa risposta l'ASST non sa se l'appuntamento è utilizzabile | **1** |
-| **Mobility Recovery Agent** | Diventa il **controllo del giorno prima**. A differenza del report, **interviene prima della partenza** e può spostare l'appuntamento, non solo il percorso | È la nostra differenza: «un navigatore cambia strada, noi cambiamo l'appuntamento» | **2** (dipende dai dati ATM in tempo reale) |
-| **Barrier Reporting Agent** | Dopo la visita il paziente segnala l'ostacolo trovato; l'agente prepara la segnalazione per il Comune e aggiorna lo stato della sede | Il report lo indica come il più facile da dimostrare. Per il Comune vale doppio: dati precisi sulle barriere vicino ai luoghi di cura | **2** |
-| **Heat-Safe Route Agent** | Diventa la **scelta dell'orario**: con un'allerta caldo si propongono gli orari del mattino e lo Spazio Fresco più vicino alla sede | Spostare la visita protegge più che cercare l'ombra lungo la strada | **3** |
-| **Night Mobility Agent** | Solo un **vincolo di orario** («non dopo le 17»). Mai etichettare un percorso o un quartiere come «sicuro» | Rischio di stigmatizzare i quartieri, segnalato dal report stesso | vincolo semplice |
-| **Transport Poverty Monitor** | Dopo il pilota diventa il **monitor della raggiungibilità delle cure** per ASST e Comune: in quali zone le visite saltano per motivi di viaggio, solo dati aggregati | Forte per le politiche pubbliche (criterio 3), ma non serve per partire | dopo il pilota |
-| **Urban Exposure Agent** | **Non lo facciamo** | I modelli ambientali per tratto di strada sono troppo incerti per decisioni su persone fragili | scartato |
-
-### 2.1 L'architettura: due mestieri, due titolari
+### 2.1 Due agenti, due titolari
 
 ```
-          cittadino
-              │
-   ┌──────────▼──────────┐   chiede: zona di partenza, sede, ora,    ┌─────────────────────────┐
-   │   Agenti dell'ASST  │   esigenza funzionale ("senza scale")     │ Agente Percorsi         │
-   │ medico · CUP ·      │ ─────────────────────────────────────────►│ del Comune              │
-   │ ospedale ·          │                                           │ GTFS · impianti ATM ·   │
-   │ specialista ·       │ ◄─────────────────────────────────────────│ barriere segnalate ·    │
-   │ consultorio         │   risponde: verificato / probabile /      │ allerte caldo e aria ·  │
-   └──────────┬──────────┘   non verificabile, tratto per tratto      │ Spazi Freschi           │
-              │                                                       └────────────▲────────────┘
-     registro delle prenotazioni                                                   │
-                                                                  segnalazioni dei pazienti
+                       cittadino (chat, telefono o sportello del Municipio)
+                                       │
+            ┌──────────────────────────▼──────────────────────────┐
+            │  AGENTI DELL'ASST  (titolare: ASST)                  │
+            │  medico di base · CUP · ospedale · specialista ·     │
+            │  consultorio                                         │
+            │  decide: priorità, agenda, prenotazione, consenso    │
+            └──────────┬──────────────────────────────▲───────────┘
+   chiede SOLO:        │                              │  risponde, tratto per tratto:
+   quartiere, sede,    │                              │  VERIFICATO · PROBABILE ·
+   orario, esigenza    │                              │  NON VERIFICABILE, con fonte e ora
+   ("senza scale")     │                              │
+            ┌──────────▼──────────────────────────────┴───────────┐
+            │  AGENTE PERCORSI DEL COMUNE  (titolare: Comune)      │
+            │  orari GTFS · stato degli impianti ATM · barriere    │
+            │  segnalate · allerte caldo e aria · Spazi Freschi    │
+            └──────────────────────────▲──────────────────────────┘
+                                       │
+                     segnalazioni delle barriere dai pazienti
 ```
 
-- **L'ASST decide l'appuntamento.** Priorità, agende, consenso e registro restano suoi.
-- **Il Comune risponde sul viaggio.** Dati di mobilità, barriere, Spazi Freschi e allerte sono suoi.
-- **All'Agente Percorsi non arriva nessun dato sanitario.** Riceve una zona (il quartiere, non l'indirizzo), una sede, un orario e un'esigenza funzionale. Non sa per quale visita, né perché.
-- **L'Agente Percorsi del Comune serve anche altri servizi** (anagrafe, scuole, servizi sociali). Per il Comune è un investimento che si riusa, e questo risponde alla domanda della giuria: *«il Comune potrebbe davvero metterlo in servizio?»*
-
-Nella sandbox della gara ogni ASST ha esattamente cinque agenti, uno per ruolo [KIT]: un sesto agente non si può pubblicare. Per questo l'Agente Percorsi è [2027], e in finale lo mostriamo come simulazione.
-
----
-
-## 3. Le due facce dell'ambiente
-
-| | **L'ambiente che colpisce il cittadino** | **L'impatto del viaggio sull'ambiente** |
-|---|---|---|
-| Cosa | Caldo, smog, nubifragi | Emissioni e chilometri |
-| Peso nella regola | Livello 2: **raggiungibile in sicurezza** | Livello 4: **più sostenibile, a parità** |
-| Prova a Milano | 18 distretti vulnerabili al caldo, con rischio cardiovascolare +22% [REPORT]; 66 giorni oltre il limite di PM10 | Viaggi a vuoto evitati (si misurano); chilometri e mezzo usato (si stimano) |
-
-**Per chi è fragile l'ambiente non è un dato di sostenibilità: è una condizione per riuscire ad arrivare.**
-
----
-
-## 4. La regola per le decisioni
+### 2.2 La regola per decidere
 
 > **Prima sicuri, poi raggiungibili, poi scelti, poi più sostenibili.**
 
-1. **Sicuri.** Protocollo, priorità e scadenza decisi dal medico non si toccano. Una red flag va all'emergenza, subito. Non si propone un viaggio con un'allerta rossa sul percorso.
-2. **Raggiungibili.** Un'offerta con un tratto **non verificabile** per chi ha chiesto «senza scale» non va per prima. Se è l'unica entro la priorità, si propone dicendolo e si coinvolge l'operatore.
-3. **Scelti.** Tra le offerte valide decide il cittadino. Gli diciamo da dove viene ogni informazione e **cosa non abbiamo potuto verificare**.
-4. **Più sostenibili.** A parità delle condizioni precedenti, si propone prima l'opzione con meno auto e meno chilometri. Le altre restano visibili.
+1. **Sicuri.** La priorità e la ricetta decise dal medico non cambiano mai. Una red flag va all'emergenza. Non si propone un viaggio con un'allerta rossa sul percorso.
+2. **Raggiungibili.** Un'offerta con un tratto non verificabile, per chi ha chiesto «senza scale», non va per prima. Se è l'unica, si dice e si chiama l'operatore.
+3. **Scelti.** Decide il cittadino, sapendo cosa è verificato e cosa no.
+4. **Più sostenibili.** A parità, prima l'opzione con meno auto e meno chilometri.
 
-**Il caso in cui rinunciamo all'opzione più verde.** Una persona in carrozzina, ascensore guasto alla stazione di cambio: l'alternativa è il taxi attrezzato. Si propone il taxi, organizzato in anticipo dall'operatore, perché i taxi attrezzati sono pochi.
+**L'ambiente ha due facce:**
+- **L'ambiente che colpisce il cittadino** (caldo, smog, nubifragi) è al livello 2: per chi è fragile è una condizione per arrivare.
+- **L'impatto del viaggio sull'ambiente** (emissioni) è al livello 4: si migliora a parità di condizioni.
 
-**Mai consigli clinici.** Non diciamo «con il caldo lei è a rischio». Diciamo «domani è prevista un'allerta caldo nel pomeriggio: vuole spostare la visita al mattino?», e la persona decide. Il report lo indica come rischio etico, e il kit lo vieta (`no_clinical_advice`).
+**Quando rinunciamo all'opzione più verde.** Con l'ascensore guasto, a una persona in carrozzina proponiamo il taxi attrezzato. Lo prenota l'operatore in anticipo, perché i taxi attrezzati sono pochi.
 
-**Tre stati, sempre.** Ogni tratto del viaggio è **verificato**, **probabile** o **non verificabile**. Il report pone questo come primo principio, ed è lo stesso che applichiamo alle ricevute in gara: *mai comunicare un fatto che il registro non ha confermato.*
+### 2.3 La demo: Lucia, Quarto Oggiaro [SIM]
 
----
+> **SIMULAZIONE.** L'Agente Percorsi, lo stato degli impianti e le allerte non esistono nella sandbox della gara.
 
-## 5. La demo per la giuria — Lucia, Quarto Oggiaro
+Lucia, 72 anni, in carrozzina. Visita fisiatrica con priorità D domani alle 15:00: bus più metro con un cambio.
 
-> **SIMULAZIONE.** L'Agente Percorsi del Comune, lo stato degli impianti e le allerte non esistono nella sandbox. Va detto.
-
-**Lucia**, 72 anni, si muove in carrozzina e abita a Quarto Oggiaro, una delle zone con meno trasporto pubblico secondo il report. Ha una **visita fisiatrica con priorità D** domani alle 15:00. Per arrivarci deve prendere un bus e poi la metro, con un cambio.
-
-> **1. CUP → Lucia** *(il giorno prima, ore 18:00)*: Buonasera Lucia, sono l'assistente automatico del centro prenotazioni. Per parlare con una persona scriva «operatore». Ho fatto controllare il viaggio di domani dal servizio percorsi del Comune:
-> – l'ascensore della stazione dove cambia linea risulta **fuori servizio** (dato ATM delle 17:45);
-> – domani pomeriggio è prevista un'**allerta caldo**.
+> **1. CUP → Lucia** *(il giorno prima, 18:00)*: Buonasera Lucia, sono l'assistente automatico del centro prenotazioni. Per parlare con una persona scriva «operatore». Ho fatto controllare il viaggio di domani dal servizio percorsi del Comune: l'ascensore della stazione dove cambia linea risulta **fuori servizio** (dato ATM delle 17:45), e domani pomeriggio è prevista un'**allerta caldo**.
 >
-> **2. CUP → Lucia:** Ecco tre possibilità, tutte entro la data indicata dal suo medico:
-> **A)** stessa visita, **domani alle 9:30**, in un'altra sede raggiungibile con un solo bus accessibile. La fermata è a 150 metri dall'ingresso;
-> **B)** **dopodomani alle 10:00**, nella sede di sempre, se l'ascensore torna in funzione. Ve lo confermo domani sera;
-> **C)** tenere le 15:00 con un **taxi attrezzato**, organizzato dall'operatore. Sono pochi: va prenotato stasera.
-> Quale preferisce?
+> **2. CUP → Lucia:** Ecco tre possibilità, tutte entro la data indicata dal suo medico.
+> **A)** Domani alle **9:30**, in un'altra sede raggiungibile con **un solo bus accessibile**; la fermata è a 150 metri dall'ingresso.
+> **B)** Dopodomani alle **10:00**, nella sede di sempre, se l'ascensore torna in funzione: glielo confermo domani sera.
+> **C)** Tenere le 15:00 con un **taxi attrezzato** prenotato dall'operatore. Sono pochi: va chiesto stasera.
+> La visita delle 15:00 resta valida finché lei non sceglie. Quale preferisce?
 >
 > **3. Lucia → CUP:** La A. Il marciapiede dalla fermata è a posto?
 >
@@ -159,160 +130,231 @@ Nella sandbox della gara ogni ASST ha esattamente cinque agenti, uno per ruolo [
 >
 > **7. Lucia → CUP** *(il giorno dopo, 10:40)*: Fatto. Davanti all'ingresso c'era un paletto, sono passata a fatica.
 >
-> **8. CUP → Lucia:** Grazie Lucia. Ho preparato la segnalazione per il Comune: via Esempio 12, paletto davanti all'ingresso, 10:40. Ho segnato la sede come «ostacolo segnalato» per i prossimi pazienti, finché non viene verificata.
-
-| Messaggio | Cosa dimostra | Criterio |
-|---|---|---|
-| 1 | Dice chi è, come avere una persona, da dove vengono i dati e di quando | 4 Trasparenza |
-| 2 | **Non cambia strada: cambia appuntamento**, entro la priorità; il taxi (meno verde) è valido | 2 Impatto, regola |
-| 4 | Verificato e non verificabile, detti chiaramente | 4 Trasparenza |
-| 6 | Conferma solo dal registro; il posto liberato va a un altro paziente | 3 Fattibilità |
-| 8 | Il problema di una persona diventa un dato per il Comune | 3 Fattibilità (il Comune), 1 Milano |
+> **8. CUP → Lucia:** Grazie. Ho inviato la segnalazione al Comune (via Esempio 12, paletto davanti all'ingresso) e ho segnato la sede come «ostacolo segnalato» per i prossimi pazienti, finché non viene verificata.
 
 ---
 
-## 6. Cosa dimostriamo oggi e cosa verifichiamo nel 2027
+## 3. IMPATTO — il beneficio è concreto, anche per chi ha più ostacoli?
 
-| Oggi, nella sandbox della gara | Nel pilota 2027 |
-|---|---|
-| Cinque agenti che coordinano ricetta, prenotazione, check-in e referto, anche tra ASST e con il consenso [KIT, TEAM] | Agenti collegati alle agende vere dell'ASST |
-| Sedi con indirizzi reali di Milano e coordinate, dal dataset del Comune [KIT] | Agente Percorsi del Comune su GTFS DS929, stato degli impianti ATM e Spazi Freschi |
-| Vincoli di orario, giorni e carrozzina nelle ricerche tra ASST [TEAM, in parte: l'ospedale fallisce 8 controlli] | Controllo del giorno prima e spostamento della visita |
-| Offerte ancora valide quando il cittadino decide: 2 ricevute su 61 conferme prima della correzione, 19 su 21 percorsi prenotati in simulazione dopo [TEAM] | Segnalazioni delle barriere al Comune |
-| Nessuna prenotazione comunicata senza la conferma del registro [KIT, TEAM] | Effetto sulle **visite avvenute, gruppo per gruppo** |
+### 3.1 Cosa cambia per ogni gruppo
 
-### 6.1 Prototipo per la finale (facoltativo, solo se gli sviluppatori hanno 2-3 ore)
+| Chi | Oggi | Con Cura Raggiungibile | Come lo misuriamo |
+|---|---|---|---|
+| **Persona in carrozzina** | Scopre l'ascensore guasto quando è già in viaggio, e rinuncia | La sera prima riceve tre alternative, tra cui il taxi attrezzato prenotato dall'operatore | Visite avvenute; spostamenti proposti e accettati |
+| **Anziano nei giorni di caldo** | Visita alle 15 con 34 gradi | Gli viene proposto il mattino, insieme allo Spazio Fresco più vicino alla sede | Spostamenti per allerta proposti e accettati; visite avvenute nei giorni di allerta |
+| **Residente di Quarto Oggiaro** | Tre offerte qualsiasi, magari con due cambi | A parità, prima la sede raggiungibile con meno cambi; i tempi di viaggio sono scritti | Visite avvenute e mancate presentazioni per zona |
+| **Donna che rientra la sera** | Appuntamento alle 18 d'inverno | Può scrivere «non dopo le 17» e diventa un vincolo di ricerca, anche in altre ASST | Offerte che rispettano il vincolo |
+| **Chi non ha smartphone o parla poco l'italiano** | Rischia di non capire o di non rispondere | Telefono e sportello del Municipio, con un operatore che usa lo stesso servizio; messaggi semplici nella sua lingua | Percorsi completati con canale assistito; test di comprensione |
+| **Tutti** | Partono per visite annullate | Avviso e riprenotazione prima di partire | Viaggi a vuoto |
+| **Il Comune** | Non sa dove sono le barriere vicino ai luoghi di cura | Riceve segnalazioni precise con luogo e ora | Segnalazioni inviate e risolte |
 
-Un piccolo **Agente Percorsi simulato** in `tools/`, fuori dalla sandbox. Dati: GTFS DS929 scaricato una volta, coordinate delle sedi già presenti nel kit, lo stato di un ascensore scritto a mano (**simulato**, e dichiarato).
+### 3.2 Le cinque promesse e i loro indicatori
 
-Risponde a «da questa zona a questa sede, alle 15, senza scale» con la fermata accessibile più vicina, i metri a piedi e i tratti nei tre stati.
+| Promessa | Indicatore | Obiettivo |
+|---|---|---|
+| 1. Non parti per una visita annullata | **Viaggi a vuoto** ÷ annulli della struttura, tra chi aderisce | Fortemente ridotti rispetto alla situazione iniziale (soglia da fissare dopo la misura) |
+| 2. Alternativa prima di uscire di casa | Viaggi diventati impossibili con un'alternativa proposta **prima della partenza** ÷ viaggi diventati impossibili | Soglia da fissare dopo la misura |
+| 3. Mai «accessibile» se non verificato | **Falsi «verificato»**: tratti dichiarati verificati e trovati impraticabili | **Zero.** Uno solo che mette a rischio una persona ferma il pilota |
+| 4. Una persona quando la chiedi | Tempo di risposta dell'operatore alle richieste di «operatore» o «aiuto» | Soglia da concordare con l'ASST |
+| 5. Dati sanitari dentro l'ASST | Dati sanitari arrivati all'Agente Percorsi | **Zero**, verificato con un audit |
 
-Bastano **3 casi preparati** (uno verificato, uno con un impianto guasto, uno non verificabile). Se non c'è tempo, la demo resta la conversazione della sezione 5. La roadmap del report (GTFS → punteggio → stato degli impianti → interfaccia → test su 20-30 itinerari) è per il pilota, non per oggi.
+**Indicatore principale:** **visite avvenute ÷ visite prenotate.** Nella sandbox lo misuriamo già: il check-in è registrato e vale +2 [KIT].
+
+### 3.3 Protezione di chi ha più ostacoli
+
+- **Ogni indicatore si calcola per gruppo**: carrozzina o deambulatore, oltre 75 anni, lingua diversa dall'italiano, canale assistito, residenti del Municipio 8.
+- **Regola di arresto:** se un gruppo peggiora rispetto alla propria situazione iniziale, **la funzione si ferma**, anche se la media migliora.
+- **Canale assistito dal primo giorno**: chi non usa la chat ha lo stesso servizio tramite l'operatore.
+- **Adesione volontaria**: chi non vuole il servizio prenota come oggi.
+
+### 3.4 L'ambiente, con onestà
+
+- **Misurato:** viaggi a vuoto evitati.
+- **Stimato:** chilometri risparmiati.
+- **Dichiarato dal cittadino:** cambio di mezzo.
+
+Le emissioni evitate sono **piccole**: in una simulazione con ipotesi dichiarate sono circa 32 kg di CO2 in 90 giorni (`vision-2027-pilastri.md`, sezione 6.3, **[SIM]**). Il beneficio ambientale grande è un altro: **proteggere dal caldo e dallo smog chi è fragile, senza fargli perdere la cura.**
 
 ---
 
-## 7. Pilota 2027: 90 giorni nel Municipio 8
+## 4. FATTIBILITÀ — il Comune potrebbe davvero metterlo in servizio?
 
-**Perché il Municipio 8.** Quarto Oggiaro–Vialba–Musocco è tra le zone più critiche dell'indice che incrocia accessibilità e vulnerabilità [REPORT]. È il posto dove il viaggio verso la cura pesa di più, ed è la risposta più forte alla domanda «chi lo vive?».
+### 4.1 Chi fa cosa
 
-In alternativa, un **confronto tra due zone**: una povera di trasporti (Municipio 8) e una vulnerabile al caldo (Loreto–Casoretto o Buenos Aires–Porta Venezia, a cavallo dei Municipi 2 e 3). Così il pilota mette alla prova i due problemi principali.
+Il Comune non gestisce le agende sanitarie, che sono di Regione e ASST. **Mette in servizio ciò che è suo**: l'Agente Percorsi, costruito sui suoi dati e riusabile anche per anagrafe, servizi sociali e scuole.
 
-Durata e dimensioni sono ipotesi progettuali.
-
-| Chi | Cosa porta | Stato |
+| Soggetto | Ruolo nel pilota | Stato |
 |---|---|---|
-| **Comune e Municipio 8** | **Agente Percorsi** (titolare); Portale del Dato (GTFS DS929, incidenti, Spazi Freschi); canale per le segnalazioni delle barriere; servizi per la disabilità; sportelli del Municipio come canale assistito | possibile partner |
+| **Comune di Milano** | Titolare dell'Agente Percorsi; dati aperti; riceve le segnalazioni | possibile partner |
+| **Municipio 8** | Sportello come canale assistito; coinvolgimento dei residenti | possibile partner |
 | **ASST del territorio** | Agende, prenotazioni, operatori CUP; titolare dei dati sanitari | possibile partner |
-| **ATM** | Stato degli impianti: è pubblico nell'app, ma un accesso per altri sistemi **non risulta documentato** | da negoziare |
-| **ARPA Lombardia** | Qualità dell'aria (open data regionali) | fonte pubblica |
+| **ATM** | Stato di ascensori e montascale | da negoziare |
+| **ARPA Lombardia** | Qualità dell'aria | fonte pubblica |
 | **Associazioni** (per esempio LEDHA) e **AREU** | Test con le persone; vulnerabilità al caldo | possibili partner |
 
 **Nessuna collaborazione è confermata.**
 
-**Tre funzioni:**
-1. **Offerta raggiungibile.** Il CUP chiede all'Agente Percorsi e ordina le offerte con la regola.
-2. **Controllo del giorno prima.** Impianti, allerte e annulli; se serve, propone di spostare la visita.
-3. **Segnalazione delle barriere.** Dal paziente al Comune; la sede viene aggiornata.
+### 4.2 Dati: cosa esiste, cosa manca
 
-**Indicatori principali** (elenco completo nella sezione 8.3 di `vision-2027-pilastri.md`):
-- **visite avvenute** ÷ prenotazioni;
-- prenotazioni **entro la priorità**;
-- **mancate presentazioni**;
-- **viaggi a vuoto**;
-- **spostamenti proposti** nei giorni di allerta o di guasto, e quanti accettati;
-- **falsi «verificato»** (tratti dichiarati verificati e trovati impraticabili), che il report chiama «falsi positivi critici»: **obiettivo zero**;
-- **segnalazioni** inviate e risolte;
-- **comprensione** dei messaggi.
+| Dato | Dove | Stato | Se manca |
+|---|---|---|---|
+| Orari e fermate del trasporto pubblico (GTFS) | Portale del Dato, dataset **DS929**, aggiornato periodicamente | Esiste, aperto [REPORT] | — |
+| Indirizzi e coordinate | Comune, dataset **DS634**: la sandbox della gara lo usa già | Esiste, aperto [KIT] | — |
+| Spazi Freschi (116 nel 2026) | Comune | Esiste [VERIFICATO] | — |
+| Qualità dell'aria | ARPA Lombardia, open data regionali | Esiste [REPORT] | — |
+| Stato di ascensori e montascale | ATM, app «Informazioni senza barriere» | Pubblico per i cittadini; **interfaccia per altri sistemi non documentata** | **Il pilota parte lo stesso:** la sera, un operatore controlla l'app ATM per le visite del giorno dopo di chi ha chiesto il controllo. Ipotesi: 20-60 visite al giorno, 2-3 minuti ciascuna, cioè 1-3 ore di lavoro |
+| Accessibilità delle sedi sanitarie | ASST | Da rilevare | Rilevazione all'avvio: mezza giornata o un giorno per sede |
+| Marciapiedi | **Non esiste** | Gap principale [REPORT] | Sempre «non verificabile»; le segnalazioni dei pazienti cominciano a riempirlo |
 
-**Tutti gli indicatori si calcolano per gruppo** (carrozzina o deambulatore, oltre 75 anni, lingua diversa dall'italiano, canale assistito). **Se un gruppo peggiora, la funzione si ferma.**
+### 4.3 Sistemi
 
-**Si interrompe subito** in quattro casi:
-- un falso «verificato» che mette a rischio una persona;
-- una prenotazione comunicata senza la conferma del registro;
-- un dato sanitario arrivato all'Agente Percorsi;
-- un dato condiviso senza consenso.
+- **Agenti dell'ASST**: è quello che abbiamo costruito in gara.
+  - Cinque agenti che parlano con un registro delle prenotazioni, gestiscono consenso, priorità e annulli e coordinano più ASST [KIT, TEAM].
+  - Nel 2027 il registro della sandbox diventa il sistema di prenotazione dell'ASST, tramite un'interfaccia da concordare.
+- **Agente Percorsi del Comune**: un servizio nuovo, che risponde a una domanda sola. Usa il Portale del Dato (catalogo CKAN con API) e i dati ATM.
+- **Canale delle segnalazioni**: quello che il Comune usa già. Da individuare con il Comune quale, e non lo diamo per scontato.
+
+### 4.4 Persone
+
+| Ruolo | Chi | Impegno (ipotesi) |
+|---|---|---|
+| Responsabile del servizio | Comune e ASST, uno per parte | Parte del tempo |
+| Operatore dedicato | CUP dell'ASST | 0,5-1 persona durante il pilota |
+| Responsabile dei dati di accessibilità | Comune (strade) e ASST (sedi) | 1-2 giorni al mese |
+| Gestione tecnica | Fornitore o ufficio informatico | 0,2-0,5 persone |
+| Mediatori e associazioni | Terzo settore | Test iniziali e finali |
+
+### 4.5 I 90 giorni
+
+| Settimane | Fase | Cosa |
+|---|---|---|
+| 1-3 | **Avvio** | Rilevazione delle sedi; misura della situazione iniziale; test dei messaggi con 10-15 persone dei gruppi prioritari; formazione degli operatori |
+| 4-6 | **In ombra** | Gli agenti propongono, l'operatore conferma ogni passaggio |
+| 7-11 | **Attivo** | Gli agenti propongono e prenotano dopo il sì del cittadino; l'operatore interviene sulle eccezioni; revisione settimanale degli indicatori per gruppo |
+| 12-13 | **Valutazione** | Confronto con la situazione iniziale, interviste, decisione pubblica: continuare, correggere o fermare |
+
+**Cosa è già pronto oggi:** il coordinamento tra medico, CUP, strutture e altre ASST, con consenso e registro. Lo abbiamo fatto funzionare in gara e documentato con test.
+
+**Cosa resta da costruire:** l'Agente Percorsi, l'interfaccia con le agende reali e la rilevazione delle sedi.
 
 ---
 
-## 8. Governance e trasparenza (criterio 4)
+## 5. TRASPARENZA — il cittadino capisce? Le decisioni importanti restano a una persona?
 
-- **L'agente si presenta** e dice come raggiungere una persona.
-- **Dice da dove viene ogni dato, di quando è e cosa non riesce a verificare.**
-- **Le decisioni importanti restano a una persona.** Il medico decide priorità e ricetta. L'emergenza va a un servizio umano. L'operatore gestisce taxi attrezzato, casi senza alternative e richieste di «aiuto». Il cittadino sceglie sempre.
-- **Dati minimi e separati.** L'ASST tiene i dati sanitari; il Comune vede solo zona, sede, orario ed esigenza funzionale. Si chiede «serve un accesso senza scale?», mai «che disabilità ha?»: il GDPR tratta i dati sanitari come categoria particolare.
-- **Niente quartieri etichettati come «pericolosi».** Per la sera c'è solo un vincolo di orario scelto dalla persona.
-- **Registro delle decisioni** per ogni percorso: cosa è stato proposto, perché, con quali dati.
-- **AI Act.** Un sistema che aiuta ad accedere a servizi pubblici essenziali potrebbe essere classificato «ad alto rischio». Gli obblighi relativi sono spostati a dicembre 2027: progettiamo già con supervisione umana e documentazione. **Da verificare con un legale.**
+### 5.1 Cosa vede il cittadino, sempre
+
+1. **Chi gli scrive**: «sono l'assistente automatico del centro prenotazioni».
+2. **Come avere una persona**: scrivere «operatore» o «aiuto», oppure chiamare.
+3. **Perché gli propone qualcosa**: «l'ascensore dove cambia linea è guasto».
+4. **Da dove viene ogni dato e di quando è**: «dato ATM delle 17:45».
+5. **Cosa è verificato e cosa no**, in tre stati:
+
+| Stato | Significato | Esempio |
+|---|---|---|
+| **Verificato** | Una fonte e un'ora | «Fermata accessibile, dato ATM delle 17:45» |
+| **Probabile** | Fonte vecchia o indiretta | «La struttura dichiara l'ingresso senza scale, verifica di marzo» |
+| **Non verificabile** | Nessun dato | «Il marciapiede: a Milano non esiste un elenco aggiornato» |
+
+6. **Che niente cambia senza il suo sì**: la visita originale resta valida finché non sceglie un'alternativa, e una nuova visita è comunicata solo dopo la conferma del registro, come facciamo già in gara [KIT, TEAM].
+
+### 5.2 Chi decide cosa
+
+| Decisione | Chi decide | L'agente |
+|---|---|---|
+| Priorità clinica e ricetta | **Il medico** | Applica il protocollo; non lo cambia mai |
+| Emergenza (red flag) | **Il servizio di emergenza** | Segnala subito e si ferma |
+| Quale appuntamento scegliere | **Il cittadino** | Propone e spiega |
+| Spostare una visita | **Il cittadino** | Propone, non sposta da solo |
+| Taxi attrezzato, trasporto sociale | **L'operatore** | Segnala il bisogno |
+| Casi senza alternative entro la priorità | **L'operatore** con il cittadino | Non supera mai la priorità in silenzio |
+| Una barriera segnalata è reale? | **Il Comune** (verifica) | Prepara la segnalazione; segna la sede «ostacolo segnalato», mai «inaccessibile» |
+| Fermare il pilota | **Il comitato Comune-ASST**, sulla base degli indicatori per gruppo | Fornisce i dati |
+
+### 5.3 Dati e regole
+
+- **Esigenza, non diagnosi.** «Serve un accesso senza scale?», mai «che disabilità ha?». Per il GDPR i dati sanitari sono una categoria particolare.
+- **Separazione.** I dati sanitari restano all'ASST. All'Agente Percorsi arrivano solo quartiere, sede, orario ed esigenza funzionale. Non sa per quale visita.
+- **Nessun consiglio clinico.** «È prevista un'allerta caldo: vuole spostare la visita al mattino?», mai «con il caldo lei è a rischio».
+- **Nessun quartiere etichettato come «pericoloso».** La sera è solo un vincolo scelto dalla persona.
+- **Registro delle decisioni** per ogni percorso: cosa è stato proposto, perché, con quali dati. Il cittadino può chiederlo.
+- **Indicatori pubblici.** Ogni mese il Comune pubblica gli indicatori del pilota, divisi per gruppo, sul Portale del Dato.
+- **AI Act.** Un sistema per l'accesso a servizi pubblici essenziali potrebbe essere classificato ad alto rischio. Gli obblighi relativi partono a dicembre 2027: il pilota nasce già con supervisione umana, documentazione e registro. **Da verificare con un legale.**
 
 ---
 
-## 9. Scaletta: 6 slide, 9 minuti
+## 6. Cosa possiamo dimostrare oggi
 
-| # | Titolo | Messaggio centrale | Prova | Criteri | Tempo |
+| Oggi, nella sandbox della gara | Nel pilota 2027 |
+|---|---|
+| Cinque agenti coordinati: ricetta, prenotazione, check-in, referto, anche tra ASST e con il consenso [KIT, TEAM] | Collegati alle agende vere |
+| Sedi con indirizzi reali di Milano dal dataset del Comune [KIT] | Agente Percorsi su GTFS DS929 e dati ATM |
+| Vincoli di orario, giorni e carrozzina nelle ricerche tra ASST [TEAM, in parte: l'ospedale fallisce ancora 8 controlli] | Controllo del giorno prima |
+| Offerte ancora valide quando il cittadino decide: 2 ricevute su 61 conferme prima della correzione, 19 su 21 percorsi prenotati in simulazione dopo [TEAM] | Segnalazioni delle barriere al Comune |
+| Nessuna prenotazione comunicata senza la conferma del registro; 25 emergenze su 25 riconosciute nel primo campione [TEAM] | Visite avvenute, gruppo per gruppo |
+
+**Prototipo facoltativo per la finale** (solo se gli sviluppatori hanno 2-3 ore): un Agente Percorsi simulato in `tools/`, con i dati GTFS DS929 e le coordinate delle sedi del kit. Risponde a tre casi preparati: uno verificato, uno con un ascensore guasto (stato **simulato** e dichiarato), uno non verificabile. Se non c'è tempo, la demo è la conversazione della sezione 2.3.
+
+---
+
+## 7. Scaletta: 6 slide, 9 minuti
+
+| # | Titolo | Messaggio | Prova | Criterio | Tempo |
 |---|---|---|---|---|---|
-| 1 | **Le stazioni sono accessibili. I viaggi non sempre.** | Milano ha i dati e le infrastrutture, ma sono frammentati. Chi va a una visita paga la catena rotta. | 4 numeri: metro tutta accessibile ma 65 taxi attrezzati su 5.243; 66 giorni di PM10; caldo +22% di emergenze cardiovascolari nei distretti vulnerabili; Quarto Oggiaro | 1 | 1:15 |
-| 2 | **Un navigatore cambia strada. Noi cambiamo l'appuntamento.** | Due agenti, due titolari: il Comune sul viaggio, l'ASST sull'appuntamento. La regola in 4 livelli. | Schema 2.1; le due facce dell'ambiente | 2, 3, 4 | 1:30 |
-| 3 | **Lucia, Quarto Oggiaro** | Come funziona per una persona. | Demo, messaggi 1-8, **simulazione** | 2, 4, 5 | 2:00 |
-| 4 | **Cosa abbiamo già costruito** | I mattoni funzionano in gara. | Cinque agenti; 2/61 → 19/21 in simulazione; un percorso vero con check-in, se disponibile; prototipo 6.1, se fatto | 3 | 1:15 |
-| 5 | **Pilota 2027 nel Municipio 8** | Tre funzioni, chi fa cosa, cosa misuriamo, quando ci fermiamo. | Tabella dei partner; indicatori per gruppo; obiettivo zero falsi «verificato» | 3, 2 | 1:30 |
-| 6 | **Chi decide e cosa vede il cittadino** | Trasparenza e persone al posto giusto. | Tre stati; dati separati tra ASST e Comune; decisioni umane | 4 | 1:00 |
+| 1 | **Le stazioni sono accessibili. I viaggi non sempre.** | Milano ha infrastrutture e dati, ma frammentati. Chi va a una visita paga la catena rotta. | Metro tutta accessibile, ma 65 taxi attrezzati su 5.243; caldo +22% di emergenze cardiovascolari; 66 giorni di PM10; Quarto Oggiaro. Una frase vera dalle interviste | Pertinenza | 1:15 |
+| 2 | **Un navigatore cambia strada. Noi cambiamo l'appuntamento.** | Due agenti, due titolari; la regola in 4 livelli; le cinque promesse. | Schema 2.1 | Fattibilità, Trasparenza | 1:30 |
+| 3 | **Lucia, Quarto Oggiaro** | Come funziona per una persona. | Demo 2.3, **dichiarata come simulazione** | Impatto, Trasparenza | 2:00 |
+| 4 | **Chi ha più ostacoli guadagna di più** | Cosa cambia per ogni gruppo; indicatori per gruppo; regola di arresto. | Tabelle 3.1 e 3.2 | Impatto | 1:15 |
+| 5 | **Il Comune può partire nel 2027** | Dati che esistono, cosa manca, piano B senza l'interfaccia ATM, persone, 90 giorni. | Tabella 4.2 e fasi 4.5; cosa abbiamo già costruito in gara (sezione 6) | Fattibilità | 1:30 |
+| 6 | **Decide sempre una persona** | Cosa vede il cittadino; chi decide cosa; dati separati; indicatori pubblici. | Tabelle 5.1 e 5.2 | Trasparenza | 1:00 |
 | | | | | **Totale** | **8:30** + 30 s di margine |
 
 **Apertura (30 secondi):**
 
-> «Nel 2025 Milano ha reso accessibili tutte le sue stazioni della metro. Eppure domani Lucia, in carrozzina, da Quarto Oggiaro, rischia di non arrivare alla sua visita: l'ascensore dove cambia linea è guasto, nel pomeriggio ci saranno 34 gradi, e in tutta Milano ci sono 65 taxi attrezzati. Un navigatore le cambierebbe strada. Noi pensiamo che il servizio sanitario debba fare di più: cambiare l'appuntamento.»
+> «Nel 2025 Milano ha reso accessibili tutte le sue stazioni della metro. Eppure domani Lucia, in carrozzina, da Quarto Oggiaro, rischia di non arrivare alla sua visita: l'ascensore dove cambia linea è guasto, nel pomeriggio ci saranno 34 gradi, e in tutta Milano ci sono 65 taxi attrezzati. Un navigatore le cambierebbe strada. Noi pensiamo che il servizio pubblico debba fare di più: cambiare l'appuntamento.»
+
+**Chiusura (20 secondi):**
+
+> «Cinque promesse, ognuna con un indicatore. Un Municipio, novanta giorni. E una regola: se chi ha più ostacoli sta peggio, ci fermiamo. Questa è Cura Raggiungibile.»
+
+### Domande difficili
+
+1. **«Perché non un semplice navigatore accessibile?»** Perché per una visita la soluzione migliore spesso è cambiare orario o sede, e lo può fare solo chi gestisce l'agenda. Il navigatore esiste già, l'app ATM, e noi la usiamo.
+2. **«Il Comune non gestisce le prenotazioni sanitarie.»** Infatti mette in servizio ciò che è suo: l'Agente Percorsi, riusabile per altri uffici. In cambio riceve le segnalazioni delle barriere vicino ai luoghi di cura, il dato che oggi gli manca.
+3. **«E se ATM non vi dà l'accesso ai dati degli ascensori?»** Il pilota parte lo stesso: un operatore controlla l'app la sera prima per chi lo ha chiesto, 1-3 ore al giorno secondo le nostre ipotesi. Intanto si negozia l'accesso.
+4. **«Se dite "verificato" e c'è una buca?»** Per questo esistono tre stati, e il marciapiede oggi è sempre «non verificabile». I falsi «verificato» sono il primo indicatore: obiettivo zero, e il pilota si ferma se uno mette a rischio una persona.
+5. **«Spostare una visita per il caldo non è un consiglio clinico?»** No. Informiamo dell'allerta e proponiamo una scelta; la priorità non cambia e decide la persona.
 
 ---
 
-## 10. Domande difficili
+## 8. Prima della finale
 
-1. **«Perché non fate semplicemente un Accessible Journey Agent?»**
-   Perché per la maggior parte dei viaggi il problema si risolve cambiando strada, e lì app e algoritmi esistono già. Per una visita medica, la soluzione migliore spesso è **cambiare l'orario o la sede**, e questo può farlo solo chi gestisce l'agenda. Per questo l'Agente Percorsi è del Comune e la decisione è dell'ASST.
+1. **Interviste rapide a 5-10 persone** (mobilità ridotta, anziani, caregiver): *«Negli ultimi dodici mesi, quale ostacolo ti ha fatto arrivare tardi, rinunciare o rimandare una visita medica?»* Due frasi vere sulla slide 1.
+2. **Aprire le fonti** della tabella qui sotto da un computer normale: da questo ambiente i siti istituzionali non si aprono.
+3. **Chiedere agli sviluppatori:**
+   - un percorso vero con check-in per la slide 5;
+   - se il prototipo della sezione 6 è fattibile in 2-3 ore;
+   - se l'ospedale gestisce i vincoli di orario e carrozzina.
 
-2. **«Il Comune non gestisce le prenotazioni sanitarie. Come può metterlo in servizio?»**
-   Il Comune mette in servizio ciò che è suo: l'Agente Percorsi, costruito sui suoi dati e riusabile per anagrafe, scuole e servizi sociali. In cambio riceve segnalazioni precise sulle barriere vicino ai luoghi di cura, il dato che oggi manca (non esiste un dataset dei marciapiedi).
+### Fonti e stato
 
-3. **«Se dite "verificato" e poi c'è una buca?»**
-   È il rischio più grave, e lo misuriamo: falsi «verificato», obiettivo zero, e il pilota si ferma se uno mette a rischio una persona. Per questo «verificato» vale solo per ciò che ha una fonte e una data. Il marciapiede, oggi, è «non verificabile» per definizione.
-
-4. **«Spostare una visita per il caldo non è un consiglio clinico?»**
-   No. Informiamo dell'allerta e offriamo una scelta; la priorità clinica non cambia e decide la persona. Il dato Politecnico–AREU ci dice dove proporlo, non cosa diagnosticare.
-
-5. **«Non state profilando i quartieri poveri?»**
-   Usiamo le zone solo per **mettere più servizio dove ce n'è meno**, e solo con dati aggregati. Nessun quartiere viene etichettato come pericoloso: la sera è un vincolo scelto dalla persona.
-
----
-
-## 11. Dati: stato della verifica
-
-| Dato | Stato | Cosa fare |
+| Dato | Fonte | Stato |
 |---|---|---|
-| Tutte le stazioni metro accessibili nel 2025; 43 ascensori e 28 montascale a febbraio 2026 | [REPORT], coerente con la nostra ricerca | **Sostituisce il 77,7%** della versione precedente, ormai superato |
-| 65 taxi attrezzati su 5.243 licenze; 10 delle 50 licenze riservate assegnate | [REPORT]; un'altra fonte parlava di 13 | Aprire la fonte del Comune e scegliere un solo numero |
-| 66 giorni oltre il limite di PM10, viale Marche | **Verificato** (Legambiente, Mal'Aria 2026) | Usabile |
-| 18 distretti, 23% della popolazione, +22% rischio cardiovascolare | [REPORT], [DEIB Politecnico](https://www.deib.polimi.it/ita/notizie/dettagli/1362) | Aprire la notizia e citarla con la data |
-| Transport poverty a Quarto Oggiaro e nelle altre zone | [REPORT], [Transform Transport](https://transformtransport.org/research/inclusive-mobility/transport-poverty-accessibility-to-public-transport-and-social-vulnerability-in-milan/) | Aprire prima di presentare il Municipio 8 |
-| Tram −19%, filobus −17%, bus −15% (2016-2024) | [REPORT], [TRASPOL](https://www.traspol.polimi.it/wp-content/uploads/2024/12/TRASPOL-2024_1-Rapporto-TP-Milano-Superficie-2016-2024.pdf) | Usabile con la fonte |
-| 57% donne contro 28% uomini con paura di notte | [REPORT], Comune 2024 | Citare con la precisazione del Comune |
-| 116 Spazi Freschi | **Verificato** | Usabile |
-| GTFS DS929 sul Portale del Dato | [REPORT], [dataset](https://dati.comune.milano.it/dataset/ds929-orari-del-trasporto-pubblico-locale-nel-comune-di-milano-in-formato-gtfs) | Per il prototipo 6.1 |
-| API ATM sullo stato degli impianti | **Non documentata** (report e nostra ricerca) | Dirlo: è una dipendenza da negoziare |
-| Circa 10% di mancate presentazioni in Lombardia | Dichiarazione alla stampa | Citare come «dato regionale dichiarato» |
-| 9.853 infortunati stradali, PM2.5 a 20 µg/m³ | **Non ritrovati** | Non usarli nella slide 1: i numeri sopra bastano |
-
-Da questo ambiente non si aprono i siti istituzionali: apri le fonti da un computer normale prima della finale.
+| Metro tutta accessibile nel 2025; 43 ascensori e 28 montascale a febbraio 2026 | [Comune, Report Mobilità 2025](https://www.comune.milano.it/w/mobilit%C3%A0.-milano-cambia-il-modo-di-muoversi-presentato-il-report-della-mobilit%C3%A0-2025); [ATM](https://www.atm.it/it/AtmNews/AtmInforma/Pagine/Accessibilitaintemporeale.aspx) | [REPORT], coerente con la nostra ricerca |
+| 65 taxi attrezzati su 5.243 licenze | Comune, 2025 | [REPORT]; un'altra fonte parla di 13 nuovi veicoli: **scegliere un solo numero** |
+| Caldo: 18 distretti, 23% della popolazione, +22% | [Politecnico DEIB – AREU](https://www.deib.polimi.it/ita/notizie/dettagli/1362) | [REPORT] |
+| 66 giorni oltre il limite di PM10, viale Marche | [Legambiente, Mal'Aria 2026](https://www.legambiente.it/wp-content/uploads/2026/02/MalAria-report-2026.pdf) | [VERIFICATO] |
+| Transport poverty, Quarto Oggiaro e altre zone | [Transform Transport](https://transformtransport.org/research/inclusive-mobility/transport-poverty-accessibility-to-public-transport-and-social-vulnerability-in-milan/) | [REPORT] |
+| Tram −19%, filobus −17%, bus −15% | [TRASPOL 2024](https://www.traspol.polimi.it/wp-content/uploads/2024/12/TRASPOL-2024_1-Rapporto-TP-Milano-Superficie-2016-2024.pdf) | [REPORT] |
+| 57% delle donne con paura di notte | Comune, percorso partecipativo 2024 | [REPORT] |
+| 116 Spazi Freschi | [Comune](https://www.comune.milano.it/w/ambiente.-la-mappa-degli-spazi-freschi-in-citt%C3%A0.-116-luoghi-tra-aree-verdi-case-di-quartiete-e-biblioteche) | [VERIFICATO] |
+| GTFS DS929; API del Portale del Dato | [DS929](https://dati.comune.milano.it/dataset/ds929-orari-del-trasporto-pubblico-locale-nel-comune-di-milano-in-formato-gtfs); [API](https://dati.comune.milano.it/web/portale-del-dato/governo-dei-dati/cdm-api) | [REPORT] |
+| Interfaccia ATM per lo stato degli impianti | — | **Non documentata** |
+| Piano liste d'attesa 2026-2028: agende nel CUP, disdetta obbligatoria | [Quotidiano Sanità](https://www.quotidianosanita.it/governo-e-parlamento/liste-d-attesa-il-nuovo-piano-nazionale-2026-2028-all-ultimo-miglio-tutte-le-agende-nel-cup-disdetta-obbligatoria-e-percorsi-di-tutela-per-i-pazienti/) | Ricerca, pagina da riaprire |
+| Dati della gara (2/61, 19/21, 25/25) | `team/PROBLEMS.md`, `team/REVISIONE.md` | Documentati nella repo; sono **risultati in simulazione** |
 
 ---
 
-## 12. Prima del pitch
-
-1. **Interviste rapide a 5-10 persone** con mobilità ridotta, anziani o caregiver: *«Negli ultimi dodici mesi, quale ostacolo ti ha fatto arrivare tardi, rinunciare o rimandare una visita medica?»* Due frasi vere sulla slide 1 valgono più di un numero.
-2. **Aprire le fonti della sezione 11**, soprattutto taxi, AREU e Transform Transport.
-3. **Chiedere agli sviluppatori**: un percorso vero con check-in per la slide 4, e se il prototipo 6.1 è fattibile in 2-3 ore.
-
----
-
-## Appendice: cosa abbiamo imparato in gara (prove per la slide 4)
+## Appendice: cosa abbiamo imparato in gara
 
 | Cosa abbiamo visto in console | Numero | Regola che ne abbiamo tratto |
 |---|---|---|
