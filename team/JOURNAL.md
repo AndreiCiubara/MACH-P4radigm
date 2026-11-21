@@ -1,5 +1,15 @@
 # Journal (la voce più recente in alto)
 
+## 2026-11-21 14:00 — Ettore (Claude) — CITYFACE: vision e presentazione
+
+**Fatto**
+- `team/cityface-vision.md`: vision statement, mission, value proposition, le 10 slide (testo, grafica, script, durata: 8:00 in totale), conclusione da 25 secondi, note per la giuria e fonti con anno.
+- Presentazione «CITYFACE» (artifact Slides, 10 slide, blu notte, bianco e verde menta), con gli script nelle note del relatore.
+- Dati usati solo con fonte e anno: ISTAT, Cittadini e ICT 2025 (27,4% dei 65-74enni con competenze digitali di base); previsioni ISTAT per la Lombardia (over 65 dal 24,2% nel 2026 al 32,9% nel 2050); metro tutta accessibile nel 2025.
+
+**Prossimo passo**
+- Riaprire le fonti; provare il pitch a voce con il cronometro; preparare la risposta sulla fattibilità.
+
 ## 2026-11-21 13:30 — Ettore (Claude) — Vision 2027 definitiva: Cura Raggiungibile
 
 **Fatto**
