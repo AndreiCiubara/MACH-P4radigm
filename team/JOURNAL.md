@@ -1,5 +1,14 @@
 # Journal (la voce più recente in alto)
 
+## 2026-11-21 12:15 — Ettore (Claude) — Vision 2027 per la finale, sui problemi di Milano
+
+**Fatto**
+- `team/pitch.md` riscritto: «un navigatore cambia strada, solo chi gestisce l'agenda può cambiare l'appuntamento». Problemi di Milano (accessibilità degli impianti, sicurezza stradale, PM10, caldo, Seveso) collegati a decisioni del servizio; le due facce dell'ambiente; demo di Lucia a Niguarda; pilota nel Municipio 9 con il ruolo del Comune; scaletta di 6 slide; domande della giuria; stato di verifica di ogni dato.
+- Verificati con ricerca web: 66 giorni oltre il limite di PM10 a viale Marche (Mal'Aria 2026), 116 Spazi Freschi. Non ritrovati: 77,7% stazioni accessibili (dato di fine 2024, forse superato dai lavori ATM del 2026), 9.853 infortunati.
+
+**Prossimo passo**
+- Ettore: aprire le fonti della sezione 11, interviste a 5-10 persone, percorso con check-in dagli sviluppatori.
+
 ## 2026-11-21 11:30 — Ettore (Claude) — Vision 2027: mobilità, ambiente, accessibilità
 
 **Fatto**
