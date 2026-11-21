@@ -319,6 +319,28 @@ async def _until(
 _AGENDA_RATE = 60  # agenda minutes per real minute (/v1/team/wave "rate")
 
 
+def _agenda_add(start: datetime, delta: timedelta) -> datetime:
+    """``start`` plus ``delta`` of agenda time. The agenda has no weekend: Saturday and Sunday are
+    skipped, so Friday 23:00 plus two hours is Monday 01:00."""
+    out = start
+    while delta > timedelta(0):
+        midnight = (out + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+        step = min(delta, midnight - out)
+        out, delta = out + step, delta - step
+        if out.weekday() >= 5:
+            out += timedelta(days=7 - out.weekday())
+    return out
+
+
+def _plus_workdays(start: datetime, days: int) -> datetime:
+    """The same hour ``days`` agenda days later (priority B is 2 days, D is 5; no weekend)."""
+    out = start
+    while days > 0:
+        out += timedelta(days=1)
+        days -= out.weekday() < 5
+    return out
+
+
 def _agenda_now(chat: list[Message], real_now: datetime | None = None) -> datetime | None:
     """The agenda clock now: the Ledger's last agenda_now plus the real time since that reply.
 
@@ -336,7 +358,7 @@ def _agenda_now(chat: list[Message], real_now: datetime | None = None) -> dateti
     if read is None:
         return at
     elapsed = (real_now or datetime.now(timezone.utc)) - read
-    return at + max(elapsed, timedelta(0)) * _AGENDA_RATE
+    return _agenda_add(at, max(elapsed, timedelta(0)) * _AGENDA_RATE)
 
 
 def _has_agenda(chat: list[Message]) -> bool:
@@ -386,8 +408,10 @@ def fitting(
         horizon: datetime | None = None
     elif priority == "U":
         horizon = now.replace(hour=23, minute=59, second=59, microsecond=0)
+    elif priority in _DEADLINE_DAYS:
+        horizon = _plus_workdays(now, _DEADLINE_DAYS[priority])
     else:
-        horizon = now + timedelta(days=_DEADLINE_DAYS.get(priority or "", 14))
+        horizon = now + timedelta(days=14)
     earliest = now + _LEAD
     chosen: list[tuple[datetime, dict[str, str]]] = []
     for line in lines:
@@ -1102,7 +1126,7 @@ def _cup_partner_slots(
     if priority == "U":
         horizon = now.replace(hour=23, minute=59, second=59, microsecond=0)
     else:
-        horizon = now + timedelta(days=_DEADLINE_DAYS[priority])
+        horizon = _plus_workdays(now, _DEADLINE_DAYS[priority])
     earliest = now + _LEAD
     for row in chat:
         request_id = searches.get(row.sender)
