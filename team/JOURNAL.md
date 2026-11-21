@@ -1,5 +1,14 @@
 # Journal (la voce più recente in alto)
 
+## 2026-11-21 14:30 — Ettore (Claude) — CITYFACE: il volto come chiave
+
+**Fatto**
+- Presentazione: nuova slide «Il volto è una chiave, non una telecamera» (4 principi: consenso con alternativa, verifica uno a uno, modello sotto il controllo della persona, nessun altro uso). La slide 5 ora ha 4 passi: avvicinati, parla, viaggia (tornelli senza telefono), restituisci. Aggiornati Maria (telefono scarico) e il viaggio (tornello alle 9:08). 11 slide, 8:00.
+- `team/cityface-vision.md`, sezione F: moratoria italiana fino al 31/12/2027, Garante su Linate (2025), parere EDPB 11/2024, GDPR art. 9, AI Act; la tensione «solo volto» contro «niente archivio centrale» e due varianti difendibili.
+
+**Prossimo passo**
+- Parere di un esperto di protezione dei dati sulla variante; riaprire le fonti normative.
+
 ## 2026-11-21 14:00 — Ettore (Claude) — CITYFACE: vision e presentazione
 
 **Fatto**
