@@ -30,11 +30,19 @@ Proponiamo un pilota di 90 giorni in un Municipio di Milano, con tre funzioni e 
 
 ## 1. Contesto, criteri della giuria e contraddizioni trovate
 
-### 1.1 Criteri della giuria: cosa ho potuto verificare
+### 1.1 Criteri della giuria (slide ufficiale «Come vi valutiamo», ricevuta il 21/11/2026)
 
-- **Nel kit pubblico non ci sono criteri della giuria per il pitch.** Il kit descrive solo la *rubrica* che valuta gli agenti nella gara (prenotazione nell'insieme valido +2/+1, check-in onorato +2, prenotazione fantasma −2, dati condivisi prima del consenso −2, review di proattività ±1…) e i *ricorsi*, che la giuria può annullare.
-- Il sito dell'evento (`projectnandaitaly.ai`) non è raggiungibile da questo ambiente e una ricerca web non ha trovato un regolamento pubblico della finale.
-- **Uso quindi come ipotesi di lavoro i criteri che hai indicato tu**: rilevanza per Milano, impatto e accessibilità, fattibilità del pilota 2027, trasparenza e governance, più l'originalità. La sezione 10.4 collega ogni slide a questi criteri. **Da fare: confermare criteri e pesi con gli organizzatori prima delle prove.**
+**Cinque criteri, stesso peso.** Ogni giurato vota da 1 a 5 per criterio, per un massimo di 25 punti.
+
+| # | Criterio | Domanda della giuria | Cosa deve sentire da noi |
+|---|---|---|---|
+| 1 | **Pertinenza per Milano** | Quanto è urgente il problema per Milano oggi, e chi lo vive? | Un problema milanese con un volto: anziani, persone con mobilità ridotta, chi lavora a turni, chi parla poco l'italiano. Dati locali: mancate presentazioni in Lombardia, accessibilità della metro, Municipi. |
+| 2 | **Impatto e accessibilità** | Il beneficio è concreto, anche per chi oggi incontra più ostacoli? | «Visita avvenuta» come metrica e **controllo di equità per gruppo**: la media non può nascondere chi peggiora. |
+| 3 | **Fattibilità verso il pilota 2027** | **Il Comune** potrebbe davvero metterlo in servizio? Con quali dati, sistemi e persone? | Attenzione: la domanda nomina **il Comune**, ma prenotazioni e agende sanitarie sono competenza di Regione e ASST. Va detto chiaramente chi fa cosa (sezione 8.1): il Comune porta mobilità, dati aperti, Municipio e servizi sociali; l'ASST porta agende e prenotazioni. Dati, sistemi e persone elencati uno per uno. |
+| 4 | **Trasparenza e governance** | Il cittadino capisce cosa fa l'agente? Le decisioni importanti restano a una persona? | L'agente si presenta come assistente automatico e dice **perché** propone un'offerta. Accessibilità in tre stati. Priorità, ricetta, red flag e casi senza alternative restano a una persona (medico, operatore). |
+| 5 | **Qualità del pitch** | In pochi minuti si capisce quale problema affronta, come lo risolve e per chi? | Una persona (Giovanna), un problema, una regola, una demo, un pilota. |
+
+Cambiamenti rispetto all'ipotesi iniziale: **non c'è un criterio «originalità»**, ce n'è uno sulla qualità del pitch; la fattibilità è letta **dal punto di vista del Comune**. Le sezioni 8.1, 10.2 e 10.4 sono aggiornate di conseguenza.
 
 ### 1.2 Contraddizioni e punti di attenzione nei materiali
 
@@ -321,7 +329,7 @@ Tutti gli scenari sono **illustrativi [SIM]**. Ognuno segue il percorso giusto p
 
 > **1. Giovanna → CUP:** Buongiorno, ho la ricetta per la visita al cuore. Mia figlia mi può portare solo martedì o giovedì pomeriggio. Io con le scale faccio fatica.
 >
-> **2. CUP → Giovanna:** Buongiorno signora. Cerco una visita entro la data indicata dal suo medico, il martedì o il giovedì dopo le 14, in una sede senza scale. Nella nostra ASST non c'è posto in quei giorni. Posso cercare in un'ASST vicina? Per prenotare dovrò condividere con loro solo il suo nome e il numero della ricetta. Risponda sì o no.
+> **2. CUP → Giovanna:** Buongiorno signora, sono l'assistente automatico del centro prenotazioni: se preferisce parlare con una persona, scriva «operatore». Cerco una visita entro la data indicata dal suo medico, il martedì o il giovedì dopo le 14, in una sede senza scale. Nella nostra ASST non c'è posto in quei giorni. Posso cercare in un'ASST vicina? Per prenotare dovrò condividere con loro solo il suo nome e il numero della ricetta. Risponda sì o no.
 >
 > **3. Giovanna → CUP:** Sì, va bene.
 >
@@ -339,7 +347,7 @@ Tutti gli scenari sono **illustrativi [SIM]**. Ognuno segue il percorso giusto p
 > **8. Giovanna → CUP:** Sì, grazie, ci vediamo domani.
 
 Cosa far notare alla giuria:
-- messaggio 2: un solo dato, con il suo scopo;
+- messaggio 2: l'agente dice chi è e come avere una persona (criterio 4); chiede un solo dato, con il suo scopo;
 - messaggio 4: l'opzione «più verde» scartata, con il motivo detto;
 - messaggio 6: «confermata dal registro», cioè nessuna prenotazione fantasma;
 - messaggio 7: è il pezzo del 2027, non della sandbox.
@@ -357,6 +365,7 @@ Cosa far notare alla giuria:
 | **Utenti iniziali** | Cittadini che prenotano quelle prestazioni e **accettano** di provare il servizio (adesione volontaria). Gruppi da seguire a parte: chi dichiara un'esigenza di accesso, chi ha un accompagnatore, chi non parla italiano, chi ha più di 75 anni. |
 | **Funzioni (massimo tre)** | **M1** sede chiara con accessibilità a tre stati; **M2** selezione con vincoli di raggiungibilità; **M3** controllo prima della partenza con riprenotazione. |
 | **Soggetti (possibili interlocutori, nessuna collaborazione confermata)** | ASST (titolare del servizio e dei dati); gestore della rete regionale di prenotazione (agende e prenotazioni); Comune di Milano e Municipio (dati aperti, indirizzi, servizi per la disabilità); ATM (orari e stato degli impianti); associazioni di persone con disabilità e di pazienti (test e valutazione); medici di base del territorio. |
+| **Ruolo del Comune (criterio 3 della giuria)** | Il Comune non gestisce le agende sanitarie, che sono di Regione e ASST. Nel pilota il Comune: **promuove** il servizio nel Municipio insieme all'ASST; **fornisce** i dati aperti (indirizzi DS634, orari GTFS con ATM, Area B); **collega** i servizi sociali e di trasporto per persone con disabilità, che sono suoi; **ospita** il canale assistito (sportelli del Municipio, custodi sociali) [2027, da verificare]. L'ASST resta titolare delle prenotazioni e dei dati sanitari. |
 | **Dati e integrazioni indispensabili** | Agende e prenotazioni (lettura e scrittura tramite il CUP); accessibilità interna delle sedi, da rilevare all'inizio; GTFS ATM; indirizzi civici DS634. Lo stato in tempo reale degli impianti ATM è utile ma non indispensabile per partire. |
 | **Assistenza umana** | Un operatore CUP dedicato, raggiungibile con un messaggio o una telefonata. Passaggio automatico all'operatore quando nessuna offerta rispetta i vincoli, il cittadino non risponde due volte o chiede una persona. |
 
@@ -486,6 +495,8 @@ Dirlo alla giuria è un vantaggio: **usiamo gli agenti solo dove c'è coordiname
 
 ### 10.2 Scaletta: 6 slide, 9 minuti
 
+Ogni slide copre almeno uno dei cinque criteri ufficiali (10.4); la qualità del pitch (criterio 5) dipende dal filo unico: la storia di Giovanna dall'inizio alla fine.
+
 | # | Titolo | Messaggio centrale | Prova o esempio | Tempo |
 |---|---|---|---|---|
 | 1 | **Una prenotazione non è una visita** | Il sistema chiude la pratica quando assegna lo slot; per molte persone il problema inizia lì. | Una giornata di Giovanna: ricetta B, deambulatore, figlia disponibile solo martedì e giovedì. Dato regionale sulle mancate presentazioni (~10%, dichiarazione di stampa, S5). | 1:15 |
@@ -500,10 +511,17 @@ Dirlo alla giuria è un vantaggio: **usiamo gli agenti solo dove c'è coordiname
 
 > «Giovanna ha 78 anni e una ricetta per una visita entro dieci giorni. Il sistema le trova un posto: giovedì alle 9, al terzo piano, dall'altra parte della città. Per il sistema la pratica è chiusa. Per Giovanna la visita non avverrà mai. Noi pensiamo che una prenotazione sia riuscita solo quando la visita avviene. In questa notte abbiamo costruito cinque agenti che rendono possibile questa idea, e oggi vi mostriamo come portarla in un Municipio di Milano nel 2027.»
 
-### 10.4 Collegamento ai criteri (ipotesi, da confermare)
+### 10.4 Collegamento ai criteri ufficiali (5 criteri × 1-5 punti)
 
-| Criterio | Dove lo copriamo | Prova |
-|---|---|---|
+| Criterio | Slide | Frase da dire | Prova da mostrare |
+|---|---|---|---|
+| **1. Pertinenza per Milano** | 1, 6 | «A Milano una visita su dieci prenotate non avviene (dato regionale dichiarato). Chi la perde è spesso chi fa più fatica ad arrivare.» | Dato di stampa sulle mancate presentazioni (S5, da citare come dichiarazione); accessibilità della metro (S3); indirizzi reali del Comune già nella sandbox; pilota nel Municipio 9 |
+| **2. Impatto e accessibilità** | 2, 3, 5 | «Misuriamo la visita avvenuta, gruppo per gruppo. Se un gruppo peggiora, ci fermiamo.» | Indicatore 1 e controllo di equità (8.3); scenario di Giovanna; test di comprensione fatto con persone vere (attività 11.2) |
+| **3. Fattibilità (il Comune)** | 4, 6 | «Il Comune porta ciò che già ha: dati aperti, Municipio, servizi per la disabilità. L'ASST porta le agende. Noi portiamo il coordinamento.» | Tabella «chi fa cosa» (8.1); dati già esistenti (GTFS, indirizzi DS634); mattoni già funzionanti in gara; costi a intervalli; condizioni per fermarsi |
+| **4. Trasparenza e governance** | 2, 3, 6 | «L'agente dice chi è, cosa fa e perché propone quel posto. Le decisioni importanti restano a una persona.» | Messaggi 2, 4 e 6 della demo; accessibilità in tre stati; nessun annuncio senza conferma del registro; elenco delle decisioni umane (sezione 3, 4.2 punto 5) |
+| **5. Qualità del pitch** | tutte | Problema → regola → persona → prova → pilota | Scaletta 10.2 cronometrata; una sola storia dall'inizio alla fine |
+
+---|---|---|
 | **Rilevanza per Milano** | Slide 1, 6 | Indirizzi reali di Milano (dataset del Comune) già nella sandbox; Municipi; ATM; pilota in un Municipio |
 | **Impatto e accessibilità** | Slide 2, 3, 5 | Metrica «visita riuscita»; controllo di equità per gruppo; test con persone che vivono la barriera |
 | **Fattibilità del pilota 2027** | Slide 4, 6 | Mattoni già nella sandbox; tre funzioni; fasi; costi a intervalli; condizioni per fermarsi |
@@ -533,7 +551,7 @@ Dirlo alla giuria è un vantaggio: **usiamo gli agenti solo dove c'è coordiname
 
 ### 11.2 Tre attività che puoi fare subito (ruolo non tecnico)
 
-1. **Confermare con gli organizzatori i criteri e i pesi della giuria**, e il formato della finale (slide, demo dal vivo, domande). Poi adatta la tabella 10.4.
+1. **Chiedere agli organizzatori il formato della finale** (solo slide o anche demo dal vivo, tempo per le domande). I criteri sono confermati dalla slide ufficiale (1.1).
 2. **Fare un test di comprensione dei messaggi** con 3-5 persone (un genitore anziano, una persona che parla poco l'italiano): leggono il messaggio 6 dello scenario e rispondono a «dove? quando? cosa porti?». In 20 minuti hai una prova reale per la slide 3.
 3. **Preparare le slide 1, 2 e 5** con i testi di questo documento e prova la scaletta a voce con un cronometro. Le slide 3, 4 e 6 dipendono dalle risposte degli sviluppatori (11.3).
 
